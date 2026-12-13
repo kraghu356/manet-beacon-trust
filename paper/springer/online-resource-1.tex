@@ -25,9 +25,10 @@ each evidence configuration confirmed the attacker and the false confirmations
 of honest beacons. Fig.~2 of the main text plots them.
 
 \begin{table}[!t]
-\caption{Primary sweep: attacker confirmed (of 10 seeds). Displacement is the
-measured mean over the attacker's beacons after onset; below 45\,m it equals
-the nominal $f\delta/2$ because the field boundary never clamps the offset.
+\caption{Primary sweep: attacker confirmed (of 10 seeds). Offset is the measured
+mean per-axis position offset of the attacker's beacons after onset (not the
+Euclidean displacement); below 45\,m it equals the nominal $f\delta/2$ because
+the field boundary never clamps it.
 Drop probability is $0.3f$. OR is the disjunctive rule over the
 two single-evidence branches. FP counts honest beacons confirmed, of 20
 node-seeds.}
@@ -37,7 +38,7 @@ node-seeds.}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-$f$ & Displ.\ (m) & Drop & Beh. & Loc. & OR & Fused & FP (OR / fused) \\
+$f$ & Offset (m) & Drop & Beh. & Loc. & OR & Fused & FP (OR / fused) \\
 \midrule
 0.025 & 3.75 & 0.0075 & 0 & 1 & 1 & 0 & 3 / 3 \\
 0.05 & 7.5 & 0.015 & 3 & 0 & 3 & 3 & 5 / 4 \\
@@ -56,14 +57,14 @@ $f$ & Displ.\ (m) & Drop & Beh. & Loc. & OR & Fused & FP (OR / fused) \\
 
 \begin{table}[!t]
 \caption{Second pairing: attacker confirmed (of 10 seeds) with drop probability
-$0.15f$, half the rate of Table~\ref{tab:sweep}, at the same displacement.}
+$0.15f$, half the rate of Table~\ref{tab:sweep}, at the same per-axis offset.}
 \label{tab:sweep2}
 \centering
 \small
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}rrrrrrrr@{}}
 \toprule
-$f$ & Displ.\ (m) & Drop & Beh. & Loc. & OR & Fused & FP (OR / fused) \\
+$f$ & Offset (m) & Drop & Beh. & Loc. & OR & Fused & FP (OR / fused) \\
 \midrule
 0.10 & 15.0 & 0.015 & 3 & 0 & 3 & 3 & 5 / 4 \\
 0.15 & 22.5 & 0.0225 & 6 & 1 & 6 & \textbf{7} & 1 / 1 \\
@@ -90,8 +91,8 @@ time of first isolation and the throughput recovery ratio by policy
 \begin{figure}[!t]
 \centering
 \includegraphics[width=0.78\textwidth]{fig2_coverage}
-\caption{Evidence coverage over 30 seeds. Each single-evidence branch is
-blind to the attack that produces no signature in its class; the three
+\caption{Evidence coverage over 30 seeds. Each single-evidence branch rarely confirms the attack that produces no
+signature in its class; the three
 behavioural confirmations of the A1 attacker occur at a lower rate than the
 same branch confirms honest beacons.}
 \label{fig:coverage}
@@ -365,9 +366,8 @@ right-skewed; $\bar\Phi$ is the fraction of honest-beacon service withdrawn.
 The $\sigma_{sh} = 0$ rows are the 30-seed campaign. In one 4\,dB seed the
 beacon that later attacks was already falsely confirmed 5\,s before onset; in
 the clean run of that seed the false confirmation cleared at 115\,s, but in
-all three attack runs it persisted to the end. It is counted in the Confirmed
-column (marked $a$) but is not a post-onset detection; its latency is
-undefined and it is excluded from the latency columns.
+all three attack runs it persisted to the end. It is not counted as a post-onset detection in the Confirmed column (marked
+$a$) and is excluded from the latency columns.
 It is also the single localisation confirmation of A2 at 4\,dB.}
 \label{tab:s5}
 \centering
@@ -381,9 +381,9 @@ $\sigma_{sh}$ & Attack & Beh. & Loc. & Confirmed & Latency (s) & $\bar\Phi$ E / 
       & A2 & 30/30 & 0/30 & 30/30 & 27.5 [15.0--52.5] & 0.037 / 0.734 \\
       & A3 & 30/30 & 30/30 & 30/30 & 15.0 [15.0--15.0] & 0.018 / 0.732 \\
       & Clean & -- & -- & -- & -- & 0.039 / 0.748 \\
-4\,dB & A1 & 5/20 & 20/20 & 20/20$^{a}$ & 15.0 [15.0--15.0] & 0.016 / 0.694 \\
-      & A2 & 20/20 & 1/20 & 20/20$^{a}$ & 125.0 [57.5--212.5] & 0.011 / 0.686 \\
-      & A3 & 20/20 & 20/20 & 20/20$^{a}$ & 20.0 [15.0--32.5] & 0.008 / 0.658 \\
+4\,dB & A1 & 5/20 & 20/20 & 19/20$^{a}$ & 15.0 [15.0--15.0] & 0.016 / 0.694 \\
+      & A2 & 20/20 & 1/20 & 19/20$^{a}$ & 125.0 [57.5--212.5] & 0.011 / 0.686 \\
+      & A3 & 20/20 & 20/20 & 19/20$^{a}$ & 20.0 [15.0--32.5] & 0.008 / 0.658 \\
       & Clean & -- & -- & -- & -- & 0.024 / 0.688 \\
 8\,dB & A1 & 0/20 & 20/20 & 20/20 & 22.5 [20.0--40.0] & 0.000 / 0.622 \\
       & A2 & 20/20 & 3/20 & 20/20 & 150.0 [101.2--215.0] & 0.036 / 0.514 \\
