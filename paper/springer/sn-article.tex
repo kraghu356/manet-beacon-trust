@@ -584,7 +584,9 @@ optimistic. The range residual is
 \label{eq:resid}
 r_{ij}(w) = \bigl| \hat d_{ij}(w) - \tilde d_{ij}(w) \bigr|,
 \end{equation}
-and the standardised localisation evidence is $r_{ij}$ scored against the
+a non-negative quantity, as the simulator records it, so a false position
+that lengthens or shortens the implied distance raises $r_{ij}$ either way.
+The standardised localisation evidence is $r_{ij}$ scored against the
 residual null distribution calibrated on clean-network runs,
 \begin{equation}
 \label{eq:zl}
@@ -647,7 +649,8 @@ Section~\ref{sec:results}. Writing the effective weights as
 \tilde\omega_L(w) = \omega_L\, c(n_L(w)),
 \end{equation}
 where $n_B$ and $n_L$ are the observation counts available to each branch in
-window $w$, the fused statistic is
+window $w$ (an unavailable branch, including behaviour with fewer than five
+transit packets, has zero effective weight), the fused statistic is
 \begin{equation}
 \label{eq:stouffer}
 Z_{ij}(w) = \frac{\tilde\omega_B A_B(w) + \tilde\omega_L A_L(w)}
@@ -762,7 +765,9 @@ Each window is first classified. It is \emph{malicious} for target $i$ if
 $\hat C_i(t) < \tau_M$, $|O_i(t)| \ge 3$, at least a fraction $a_{min} = 0.5$
 of the observers with current direct evidence hold direct trust below
 $\tau_M$ (if none has direct evidence, the agreement condition is not met and
-the window cannot be malicious), and the
+the window cannot be malicious; in the 30-seed campaign no window had
+observer opinions without current direct evidence, so clearing always rested
+on direct evidence), and the
 evidence is adequate: either both branches have data from some observer, or
 the one available branch is extreme, with median score
 $\exp(-A^2/2) \le \tau_X = 0.10$ across observers ($A \ge 2.146$). It is
@@ -1473,8 +1478,8 @@ other beacons can still change later observations and confirmation times. Table~
 
 \begin{table}[!t]
 \caption{False isolation under evidence-aware release. $\bar\Phi$ is the
-fraction of honest-beacon service withdrawn; E$'$ is evaluated as the closed
-loop would run it. The last column is the paired difference D$_1 -$ E$'$ in
+fraction of honest-beacon service withdrawn; E$'$ is reconstructed offline from
+verdicts issued under isolation, not from real-time closed-loop execution. The last column is the paired difference D$_1 -$ E$'$ in
 node-seconds with its bootstrap 95\% interval. 30 seeds at 0\,dB, 20 under
 shadowing.}
 \label{tab:release}
@@ -1846,8 +1851,8 @@ its misbehaviour on one axis, a single-branch path to confirmation should
 remain alongside the fused statistic.
 
 The aggregation stage changed no verdict in the ablation (Online Resource~1,
-Sect.~S6), so direct per-observer trust alone would reproduce every reported
-finding; aggregation remains an unevaluated extension for disagreeing
+Sect.~S6), so in the configurations it covered direct per-observer trust alone
+would have produced the same verdicts; aggregation remains an unevaluated extension for disagreeing
 observers and lying recommenders. Neither isolation policy produced a statistically supported throughput
 benefit, possibly because AODV readily finds alternative routes.
 
