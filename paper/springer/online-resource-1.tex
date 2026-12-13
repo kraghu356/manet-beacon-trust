@@ -84,8 +84,8 @@ Figs.~\ref{fig:coverage}--\ref{fig:shadow} plot results whose values are
 tabulated or stated in the main text: attacker confirmation by evidence
 configuration (Table~6), delivered throughput by scenario (Section~6.1), the
 time of first isolation and the throughput recovery ratio by policy
-(Section~6.6), false isolation by policy (Table~9) and the effect of shadowing
-(Table~11).
+(Section~6.6), false isolation by policy (Table~S6) and the effect of shadowing
+(Table~S7).
 
 \begin{figure}[!t]
 \centering
@@ -174,7 +174,9 @@ attacks in proportion to how evenly the attacker balances the two axes, and an
 adversary aware of the defect could balance them deliberately. With
 Eq.~(7) of the main text applied, the same attacker gives
 $Z = \bigl((+1.5) + (+1.5)\bigr)/\sqrt2 = 2.12$, recovering the full-intensity
-single-axis statistic from two half-intensity observations.
+single-axis statistic from two half-intensity observations. The
+illustration uses unclipped statistics; with the one-sided scores of Eq.~(7),
+a misoriented branch would instead contribute nothing for an attacker.
 
 
 \section{Localisation error}
@@ -294,5 +296,101 @@ only where direct trust is noisy and observers disagree, a regime our topology
 does not produce often enough to matter.
 
 
+
+
+\section{Additional result tables}
+\label{sec:s7}
+
+Table~\ref{tab:s3} gives the enforced runs of the original campaign
+(Section~6.6 of the main text), Table~\ref{tab:s4} the cumulative false
+isolation of every immediate policy with bootstrap intervals (Section~6.7),
+and Table~\ref{tab:s5} the shadowing results (Section~6.9).
+
+\begin{table}[!t]
+\caption{Isolation policy comparison in the enforced runs, five seeds per cell.
+Times in seconds, means over seeds; the attack begins at $t = 30$\,s. Policy C performs no
+isolation.}
+\label{tab:s3}
+\centering
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Attack & Policy & Isolation time & $R_{TH}$ & Recovery time \\
+\midrule
+A1 & C & -- & 0.97 & -- \\
+   & D & 20.0 & 0.92 & 5.2 \\
+   & E & 45.0 & 0.95 & 44.8 \\
+A2 & C & -- & 0.93 & -- \\
+   & D & 20.0 & 0.94 & 6.2 \\
+   & E & 54.0 & 0.90 & 25.6 \\
+A3 & C & -- & 0.93 & -- \\
+   & D & 20.0 & 0.95 & 4.2 \\
+   & E & 45.0 & 0.94 & 35.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Cumulative false isolation $\Phi$ (node-seconds) of honest beacons by
+policy, 30 seeds. Honest isolated counts node-seeds; 95\% intervals are
+percentile bootstrap over seeds. The final column is the paired difference from
+policy E.}
+\label{tab:s4}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcrcc@{}}
+\toprule
+Network & Policy & Honest isolated & $\Phi$ & 95\% CI & $\Phi - \Phi_E$ [95\% CI] \\
+\midrule
+Clean & D     & 90/90 & 1052 & [1025, 1077] & 1005 [964, 1044] \\
+      & D$_w$ & 90/90 & 1018 & [994, 1039]  & 971 [933, 1006] \\
+      & D$_1$ & 88/90 & 897  & [843, 950]   & 851 [785, 911] \\
+      & E     & 9/90  & 47   & [18, 79]     & -- \\
+A1    & D$_1$ & 59/60 & 611  & [573, 648]   & 565 [519, 609] \\
+      & E     & 8/60  & 47   & [18, 79]     & -- \\
+A2    & D$_1$ & 58/60 & 587  & [532, 638]   & 557 [499, 612] \\
+      & E     & 7/60  & 30   & [10, 54]     & -- \\
+A3    & D$_1$ & 59/60 & 586  & [526, 639]   & 571 [514, 625] \\
+      & E     & 6/60  & 15   & [2, 31]      & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{Shadowing robustness, 20 seeds per cell. ``Confirmed'' is the fused
+pipeline's attacker detections; latency is the median [interquartile range]
+time from attack onset to confirmation, since the distributions are strongly
+right-skewed; $\bar\Phi$ is the fraction of honest-beacon service withdrawn.
+The $\sigma_{sh} = 0$ rows are the 30-seed campaign. In one 4\,dB seed the
+beacon that later attacks was already falsely confirmed 5\,s before onset; in
+the clean run of that seed the false confirmation cleared at 115\,s, but in
+all three attack runs it persisted to the end. It is counted in the Confirmed
+column (marked $a$) but is not a post-onset detection; its latency is
+undefined and it is excluded from the latency columns.
+It is also the single localisation confirmation of A2 at 4\,dB.}
+\label{tab:s5}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+$\sigma_{sh}$ & Attack & Beh. & Loc. & Confirmed & Latency (s) & $\bar\Phi$ E / D$_1$ \\
+\midrule
+0\,dB & A1 & 3/30 & 30/30 & 30/30 & 15.0 [15.0--15.0] & 0.058 / 0.764 \\
+      & A2 & 30/30 & 0/30 & 30/30 & 27.5 [15.0--52.5] & 0.037 / 0.734 \\
+      & A3 & 30/30 & 30/30 & 30/30 & 15.0 [15.0--15.0] & 0.018 / 0.732 \\
+      & Clean & -- & -- & -- & -- & 0.039 / 0.748 \\
+4\,dB & A1 & 5/20 & 20/20 & 20/20$^{a}$ & 15.0 [15.0--15.0] & 0.016 / 0.694 \\
+      & A2 & 20/20 & 1/20 & 20/20$^{a}$ & 125.0 [57.5--212.5] & 0.011 / 0.686 \\
+      & A3 & 20/20 & 20/20 & 20/20$^{a}$ & 20.0 [15.0--32.5] & 0.008 / 0.658 \\
+      & Clean & -- & -- & -- & -- & 0.024 / 0.688 \\
+8\,dB & A1 & 0/20 & 20/20 & 20/20 & 22.5 [20.0--40.0] & 0.000 / 0.622 \\
+      & A2 & 20/20 & 3/20 & 20/20 & 150.0 [101.2--215.0] & 0.036 / 0.514 \\
+      & A3 & 14/20 & 18/20 & 19/20 & 155.0 [70.0--212.5] & 0.026 / 0.491 \\
+      & Clean & -- & -- & -- & -- & 0.000 / 0.602 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \end{document}

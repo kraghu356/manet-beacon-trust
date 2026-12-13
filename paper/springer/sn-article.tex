@@ -91,6 +91,7 @@
 \newtheorem{definition}{Definition}%
 
 \raggedbottom
+\hypersetup{pdftitle={Evidence Coverage and the Cost of False Isolation: Verifying Malicious Beacon Nodes in Mobile Ad Hoc Networks},pdfauthor={Amruth V, Devaraj Verma C},pdfkeywords={Mobile ad hoc networks; beacon nodes; trust management; false isolation; trust recovery; localisation security}}
 %%\unnumbered% uncomment this for unnumbered level heads
 
 \begin{document}
@@ -107,27 +108,28 @@ Cost of False Isolation: Verifying Malicious Beacon Nodes in Mobile Ad Hoc Netwo
 
 \abstract{Malicious beacon nodes in mobile ad hoc networks corrupt the position
 estimates of nodes that never exchange traffic with them, and most defences
-remove a suspected beacon permanently. We study the decision before removal
-and what a wrong removal costs. A verification pipeline fuses behavioural and
-localisation evidence into per-observer trust and a three-state verdict. We
-evaluate it in ns-3 across 780 runs, under six isolation policies and against
-two literature baselines, in dense, sparse, shadowed and 50-node networks
-with up to two attackers. First, every detector restricted to one evidence
-class was blind to the attack outside it, while collecting both classes
-confirmed the attacker in 209 of 210 attacked dense-network runs.
-Second, we introduce cumulative false isolation~$\Phi$, in node-seconds:
-isolating only on confirmation withdrew 3.9--5.0\% of honest-beacon service
-against 74.8\% for isolating on a single window, and the gap held when the
-schedules were enforced. The confirmation
-persistence alone traced the trade-off with attacker exposure. Third, releasing a beacon
-when its verdict clears re-admitted forwarding attackers in a closed loop,
+remove a suspected beacon permanently. We study the verification decision
+that precedes isolation and the cost of isolating an honest beacon. A
+verification prototype, evaluated offline over simulator traces, fuses
+behavioural and localisation evidence into per-observer trust and a
+three-state verdict. Across 780 ns-3 simulation executions we compare six
+isolation policies and two literature baselines in dense, sparse, shadowed and
+50-node networks with up to two attackers. First, every detector restricted to
+one evidence class was blind to the attack outside it, while collecting both
+classes confirmed the attacker after onset in 206 of 210 attacked
+dense-network runs. Second, we introduce cumulative false isolation~$\Phi$, the
+honest-beacon service time withdrawn: confirmation-gated isolation withdrew
+3.9--5.0\% against 74.8\% for single-window isolation, and the confirmation
+persistence alone traced the trade-off with attacker exposure. Third,
+releasing a beacon when its verdict clears re-admitted forwarding attackers,
 because isolation silences their behavioural evidence; releasing only when
-that evidence returns prevented every re-admission. Fourth, a disjunction of
-the two baselines matched the fused pipeline in a small dense network, as a
-condition we derive for weighted Stouffer fusion predicts, but in sparse and
-larger networks it withdrew 11--24\% of honest-beacon service against 0--3\%
-for the pipeline. Evidence coverage and the persistence of errors, rather
-than headline accuracy, should guide the evaluation of beacon verification.}
+that evidence returns prevented every observed re-admission but left most
+falsely isolated honest beacons excluded. Fourth, two literature baselines
+run side by side matched the pipeline in a small dense network but withdrew
+11--24\% of honest-beacon service against 0--3\% in sparse and larger
+networks, although the pipeline confirmed only 4 of 10 forwarding attackers in
+the sparse network. Evidence coverage, error persistence and attacker exposure
+should be reported alongside detection accuracy.}
 
 \keywords{Mobile ad hoc networks, Beacon nodes, Trust management, False isolation,
 Trust recovery, Localisation security}
@@ -138,11 +140,10 @@ Trust recovery, Localisation security}
 
 Mobile ad hoc networks (MANETs) operate without fixed infrastructure. Nodes
 organise themselves, forward one another's traffic, and reconfigure as the
-topology changes. The properties that make this attractive for disaster
-response, defence communication and location-aware services are the same
-ones that make the network hard to secure. There is no central authority to
-consult, no stable membership, and no reliable way to tell a node that is
-failing from a node that is lying.
+topology changes. The same properties that suit MANETs to disaster response,
+defence communication and location-aware services make them hard to secure:
+there is no central authority, no stable membership, and no reliable way to
+distinguish a malfunctioning node from a malicious one.
 
 Beacon nodes deserve separate treatment within this problem. A beacon
 advertises position information that neighbouring nodes consume to
@@ -151,8 +152,9 @@ estimates of nodes it never exchanged data traffic with, and the corruption
 propagates through the localisation computation, not through the
 routing fabric. The consequences differ in kind from ordinary
 packet-dropping attacks, not merely in degree. A node that drops packets
-degrades a service the network can measure; a beacon that lies about its
-position degrades a service the network has no independent way to check.
+degrades a service the network can measure; a beacon that advertises false
+coordinates degrades a service that the network often cannot verify
+independently.
 
 Elimination of malicious beacons from localisation evidence is well studied
 for static beacons. Liu, Ning and Du detect a beacon whose RSSI-implied
@@ -166,15 +168,12 @@ tractable. What neither settles is the decision that precedes removal, and
 what happens to the network when that decision is wrong: revocation in both
 is permanent.
 
-Both questions matter for a practical reason. In a mobile wireless
-environment, congestion, transient link failure, interference and mobility
-all produce observations that resemble attack. A verification stage
-separating detection from confirmation therefore has a plausible role, a
-need also identified in work on trust change and revision~\cite{chatzidakis2022trust}
-and on verification supported by observable evidence~\cite{li2019dapv,ryu2023reputation}.
-Because a removed beacon is a beacon whose localisation service is lost
-to its neighbours, removal is not free: a verification mechanism that is too
-eager degrades exactly the service it exists to protect.
+Both questions matter because congestion, transient link failure,
+interference and mobility all produce observations that resemble attack,
+which motivates a verification stage between detection and
+confirmation~\cite{chatzidakis2022trust,li2019dapv,ryu2023reputation}, and
+because a removed beacon's localisation service is lost to its neighbours: a
+mechanism that is too eager degrades the service it exists to protect.
 
 \subsection{Problem statement}
 
@@ -194,33 +193,34 @@ single-evidence detectors run side by side (Sections~\ref{sec:region},
 
 \subsection{Contributions}
 
-We answer these questions in ns-3 across 780 simulation runs: a 30-seed
-detection campaign over three attack scenarios and a clean network, six
-isolation policies replayed over that campaign and checked by enforcing them
-in the simulator, an iterated closed loop, two attack-intensity sweeps,
-log-normal shadowing, a sparse topology, a 50-node network with two
-simultaneous attackers, and two re-implemented literature baselines evaluated
-on the same traces.
+We answer these questions in ns-3 across 780 simulation executions,
+including calibration runs, reproducibility repeats and closed-loop rounds,
+covering a 30-seed detection campaign, six isolation policies replayed and
+enforced in the simulator, two attack-intensity sweeps, log-normal shadowing,
+a sparse topology, a 50-node network with two attackers, and two
+re-implemented literature baselines on the same traces.
 
 \begin{enumerate}
 \item \textbf{Evidence coverage.} We frame malicious-beacon verification as a
       question of evidence coverage rather than detection accuracy. Every
       detector restricted to one evidence class, including re-implemented
       literature baselines, was blind to the attack outside that class in
-      every network; collecting both classes confirmed the attacker in 209 of
-      210 attacked runs of the dense network and both attackers in every run
-      at 50 nodes. The pipeline is built from established components and is
-      the vehicle for the study.
+      every network; collecting both classes confirmed the attacker after
+      onset in 206 of 210 attacked runs of the dense network (in three more,
+      the beacon had been falsely confirmed 5\,s before its attack began) and
+      both attackers in every run at 50 nodes. The pipeline combines
+      established components and serves to evaluate these questions.
 
 \item \textbf{A measure of what false isolation costs.} We introduce
       cumulative false isolation~$\Phi$, in node-seconds, and its normalised
-      form~$\bar\Phi$, as complements to the false-positive rate. Isolating
+      form~$\bar\Phi$, as complements to the false-positive rate; they measure
+      honest-beacon availability, not localisation accuracy. Isolating
       only on confirmation withdrew 3.9--5.0\% of honest-beacon service on a
       clean network against 74.8\% for the strongest immediate-isolation
       policy, and the gap held when enforced in the simulator, under
-      shadowing and at 50 nodes. On the trade-off with attacker exposure, the
-      confirmation persistence alone traces the frontier, from 75\% to zero
-      false isolation for 9 to 53\,s of exposure.
+      shadowing and at 50 nodes. The confirmation persistence alone traces the
+      observed trade-off with attacker exposure, from 75\% to zero false
+      isolation for 9 to 53\,s of exposure.
 
 \item \textbf{Release is as consequential as isolation.} Timed redemption is
       known to let attackers back in~\cite{bansal2003ocean,sen2010survey}. We
@@ -228,22 +228,25 @@ on the same traces.
       attacker: releasing a beacon when its verdict clears re-admits
       forwarding attackers in a closed loop, because isolation removes the
       traffic their behavioural evidence comes from. An evidence-aware release
-      rule prevented every re-admission at a small cost in false isolation.
+      rule prevented every observed re-admission, but in our data it behaved
+      like permanent isolation after confirmation, so safe rehabilitation of
+      wrongly isolated beacons remains open.
 
-\item \textbf{When fusion helps.} Every weighted Stouffer detector has a
-      fusion-only region, and an attack family scaled in intensity passes
-      through it only if the branches' detection thresholds lie within a
-      factor of $1+\sqrt{2}$. We offer this as an explanatory tool, not a new
-      result in fusion theory; it predicted the outcome of two intensity
-      sweeps and depends on calibrating the fused
-      statistic~\cite{stouffer1949,whitlock2005weighted}.
+\item \textbf{When fusion helps.} Under an idealised linear model of how
+      branch anomalies grow with attack intensity, and with equal effective
+      branch weights, an attack family passes through the fusion-only region
+      only if the branches' detection thresholds lie within a factor of
+      $1+\sqrt{2}$; with unequal weights the bound depends on the weight
+      ratio. We offer this as an explanatory tool, not a new result in fusion
+      theory~\cite{stouffer1949,whitlock2005weighted}; two intensity sweeps
+      were consistent with it.
 
 \item \textbf{Comparison with classical detectors.} In the small dense
       network a calibrated disjunction of the two baselines matched the
       pipeline's coverage and false isolation and was as fast or faster. In
       the sparse and 50-node networks it withdrew 11--24\% of honest-beacon
-      service against 0--3\% for the pipeline, which in turn confirmed the
-      forwarding attacker in only 4 of 10 sparse seeds.
+      service against 0--3\% for the pipeline; in the sparse network, however,
+      the pipeline confirmed the forwarding attacker in only 4 of 10 seeds.
 
 \item \textbf{Bounding and negative results.} Detection and the
       false-isolation result survive 4 and 8\,dB shadowing at a cost in
@@ -251,17 +254,6 @@ on the same traces.
       isolation policy produced a throughput advantage surviving its
       confidence interval (Section~\ref{sec:policy}, Online Resource~1).
 \end{enumerate}
-
-\subsection{Organisation}
-
-Section~\ref{sec:related} positions the work against the closest prior art.
-Section~\ref{sec:model} defines the network and threat models.
-Section~\ref{sec:framework} develops the model in full.
-Section~\ref{sec:method} describes the simulation campaign.
-Section~\ref{sec:results} reports results, Section~\ref{sec:discussion}
-interprets them, Section~\ref{sec:threats} states threats to validity, and
-Section~\ref{sec:conclusion} concludes. Online Resource~1
-reports secondary results.
 
 \section{Related Work}
 \label{sec:related}
@@ -283,23 +275,16 @@ with learned models~\cite{dhand2025secure,mahamune2024trust}. The recurring
 design questions are how to weight one's own observations against those of
 others, how to age evidence, and how to resist a recommender that lies.
 
-Three design axes recur. The first is what the trust score is computed
-from. Early work used packet-forwarding ratio and drop
-behaviour~\cite{xia2013trust,sanchez2015model}. Later schemes added energy,
+Three design axes recur: what the score is computed from (forwarding and
+drop behaviour~\cite{xia2013trust,sanchez2015model}, later also energy,
 mobility and link stability~\cite{veeraiah2021trust,thirunavukkarasu2022cluster},
-and recent ones learn the score from features using gradient boosting or
-neural models~\cite{ryu2023reputation,dhand2025secure}. The second is what
-the score is used for. Most schemes feed it into route selection, either by
-penalising low-trust hops in a single-path
-protocol~\cite{pathan2018efficient,pari2023enhanced} or by distributing
-traffic across trust-weighted multiple
-paths~\cite{sirajuddin2021tbsmr,srilakshmi2021improved,srilakshmi2022secure}.
-A smaller group treats trust as an admission-control question,
-authenticating or excluding nodes before they
-participate~\cite{tu2021active,lwin2020blockchain}. The third is how
-recommendations from other nodes are weighted and filtered, since a
-recommender may itself be
-adversarial~\cite{singh2020self,rajeswari2021efficient,pari2023hybrid}.
+or learned features~\cite{ryu2023reputation,dhand2025secure}); what it is
+used for (single-path route
+penalties~\cite{pathan2018efficient,pari2023enhanced}, trust-weighted
+multipath routing~\cite{sirajuddin2021tbsmr,srilakshmi2021improved,srilakshmi2022secure}
+or admission control~\cite{tu2021active,lwin2020blockchain}); and how
+recommendations from possibly adversarial nodes are
+filtered~\cite{singh2020self,rajeswari2021efficient,pari2023hybrid}.
 
 Our work addresses the second and third axes but differs in what it
 optimises. A recent systematic review of malicious-node handling in wireless
@@ -331,23 +316,19 @@ malicious node re-enter and attack again~\cite{sen2010survey}; and on--off
 attacks exploit trust that recovers while an attacker behaves well for a
 while~\cite{sun2006attacks}. In each case the attacker either waits out a
 timer or acts to rebuild its score. Section~\ref{sec:release} shows a
-passive route that needs neither: when trust fuses several evidence
-classes, isolating a forwarding attacker removes the transit traffic its
-behavioural evidence comes from, the remaining class reports it as normal,
-and a rule that restores trust when bad evidence stops re-admits it.
+passive re-admission mechanism that requires neither: when trust fuses several
+evidence classes, isolating a forwarding attacker removes the transit traffic
+its behavioural evidence comes from, the remaining evidence class produces a
+non-anomalous score, and a rule that restores trust when bad evidence stops
+re-admits it.
 
-\subsection{Learned trust models}
-
-A recent line of work replaces hand-specified trust arithmetic with learned
-models: gradient-boosted trees for trust-value estimation~\cite{dhand2025secure},
-feature optimisation and classification for intruder
-isolation~\cite{kavitha2019india}, and reinforcement learning for
-reputation-driven route selection~\cite{ryu2023reputation}. A learned rule
-cannot repair the coverage failure reported in Section~\ref{sec:results}.
-Under the false-location attack the delivered-throughput trace is identical to
-the clean-network trace in every seed, so behavioural evidence carries no
-information about the attack, and no estimator restricted to that class can
-recover it. Evidence coverage depends on what is collected, not on how it is
+Learned trust models, such as gradient-boosted trust
+estimation~\cite{dhand2025secure}, feature-optimised intruder
+isolation~\cite{kavitha2019india} and reinforcement-learned
+routing~\cite{ryu2023reputation}, cannot repair a coverage gap: under a
+false-location attack the throughput trace is identical to the clean trace in
+every seed, so no estimator restricted to behavioural evidence can recover
+it. Coverage depends on which observables are collected, not on how they are
 combined.
 
 \subsection{Localisation-centred beacon security}
@@ -367,51 +348,38 @@ accuracy~\cite{tomic2026voting}. Both assume static anchors and a single
 snapshot of ranging evidence, and neither uses forwarding behaviour or models
 a reversible decision.
 
-Position falsification is also studied in vehicular networks. There,
-misbehaviour detection checks the plausibility of the positions vehicles
-broadcast. The VeReMi dataset made such detectors comparable on a common set
-of falsification attacks~\cite{vanderheijden2018veremi}, and recent detectors
-learn from message sequences, for example with federated
-Transformers~\cite{khan2026mofed}. The evidence class is the same as our
-localisation branch, but these systems detect misbehaving senders and leave
-revocation to a credential authority. They neither combine positional with
-forwarding evidence nor measure what a wrongful revocation costs.
+In vehicular networks, misbehaviour detection checks the plausibility of
+broadcast positions; the VeReMi dataset made such detectors
+comparable~\cite{vanderheijden2018veremi}, and recent detectors learn from
+message sequences~\cite{khan2026mofed}. These systems use the same evidence
+class as our localisation branch but leave revocation to a credential
+authority, and neither combine positional with forwarding evidence nor
+measure what a wrongful revocation costs.
 
-Secure localisation has a longer history in sensor networks. SeRLoc bounds a
-node's position using directional beacons without range
-measurements~\cite{lazos2004serloc}; verifiable multilateration rejects
-position claims inconsistent with distance bounds~\cite{capkun2006secure};
-and Liu, Ning and Du detect malicious beacons by the inconsistency between
-measured and declared range, revoking a beacon once a base station has
-received enough independent alerts~\cite{liu2005detecting}. Our localisation
-branch uses the same residual as the last of these. What differs is the
-setting (mobile beacons and commodity 802.11 RSSI, against static beacons
-or UWB ranging in those works) and the decision rule: our confirmation is
-reversible, and we measure what a false confirmation costs while it
-persists.
-
-The two lines overlap less than their subject matter suggests: in the papers
-we surveyed (not a systematic survey), a trust-routing paper rarely tests an
+In sensor networks, SeRLoc bounds a node's position with directional beacons
+and no ranging~\cite{lazos2004serloc}, verifiable multilateration rejects
+position claims inconsistent with distance bounds~\cite{capkun2006secure},
+and Liu, Ning and Du revoke a beacon once enough alerts report an
+inconsistency between measured and declared range~\cite{liu2005detecting}.
+Our localisation branch uses the same residual as the last of these; the
+setting (mobile beacons, commodity 802.11 RSSI) and the decision rule
+(reversible confirmation whose cost we measure) differ. In the papers we
+surveyed (not a systematic survey), a trust-routing paper rarely tests an
 attacker whose only misbehaviour is positional, and a beacon-security paper
 rarely tests one whose only misbehaviour is in forwarding.
 
 \subsection{EMBN-MANET}
 
-EMBN-MANET~\cite{kuriakose2023embn} is the recent work closest to ours. It
-detects beacons that spoof their coordinates in a UWB-based mobile ad hoc
-network: a $k$-polytopes procedure over RSSI and trilateration residuals gives
-a probable location $T_{loc}$, which is compared with the location $F_{loc}$ a
-suspect beacon shares, and a beacon whose reputation crosses a threshold is
-excluded from coordinating localisation. Identification is complete when fewer
-than four malicious beacons share a neighbourhood and exceeds 85\% above that
-count; the authors address static beacons and name mobile beacons as future
-work. Four differences follow. Its evidence is entirely localisation-derived,
-so a beacon that advertises correct coordinates while dropping transit
-traffic is outside what it can observe. Its response excludes a beacon from
-localisation coordination, not from forwarding, so it makes no claim about
-route continuity and none of our isolation policies implements it. Its
-beacons are static and ours are mobile. Its accuracy figure depends on
-attacker density, and we quote it as such.
+EMBN-MANET~\cite{kuriakose2023embn} is the closest recent work. In a
+UWB-based MANET, a $k$-polytopes procedure over RSSI and trilateration
+residuals estimates a probable location, which is compared with the location
+a suspect beacon shares; a beacon whose reputation crosses a threshold is
+excluded from coordinating localisation. Identification is complete with
+fewer than four malicious beacons per neighbourhood and exceeds 85\% above
+that. Its evidence is entirely localisation-derived, so a beacon that dropped
+transit traffic while advertising correct coordinates would be outside its
+view; its response acts on localisation coordination rather than forwarding;
+and its beacons are static, with mobile beacons named as future work.
 
 \begin{table}[!t]
 \caption{Evidence classes and observable attack surface by approach family.
@@ -434,35 +402,24 @@ This work & \checkmark & \checkmark & \checkmark & \checkmark & \checkmark \\
 \par\smallskip\footnotesize
 Loc./Beh.\ evid.: localisation and behavioural evidence. Rec.\ trust:
 recommendation-based trust. Mob.\ beac.: mobile beacons. FI metric: reports
-a false-isolation cost measure.
+a false-isolation cost measure. A blank means the capability is not described
+in the cited works.
 \end{table}
 
 \subsection{Structured comparison and basis for comparison}
 
-Alongside the measured baselines of Section~\ref{sec:baselines}, we give a
-structured qualitative comparison. Table~\ref{tab:families} states, for each family of
-approach, which evidence classes it observes and which attack classes
-therefore fall inside its scope. Localisation-centred beacon security
-observes the evidence class that the false-location attack disturbs and not
-the class that selective forwarding disturbs; behavioural trust schemes
-observe the converse. Our contribution is not a better detector within
-either column but the observation that the columns are disjoint and that a
-beacon can misbehave in whichever one is not being watched. The final column
-is the metric introduced in Section~\ref{sec:framework}; we are not aware of
-prior work in this area that reports the persistence of false exclusions
-as opposed to their rate, though this reflects our reading of the literature
-and is not an exhaustive search.
-
-Reported detection accuracy in this field is conditioned on the attack model,
-topology, mobility, traffic and attacker density, and it saturates: when
-published figures cluster between 90\% and 99\%, a one-point difference
-carries less information than the differences in evaluation conditions. In
-our dense network every configuration, including both single-evidence ones,
-achieved perfect recall against the attack its evidence can observe and near
-zero against the other, so an accuracy figure drawn from the first case alone
-would be correct and uninformative. The informative axis is coverage, which we
-compare against EMBN-MANET analytically and measure for re-implemented
-decision rules of both families in Section~\ref{sec:baselines}.
+Table~\ref{tab:families} states which evidence classes each family observes.
+Localisation-centred security observes what the false-location attack
+disturbs and not what selective forwarding disturbs; behavioural trust
+observes the converse. Our point is not a better detector within either
+column but that the columns are disjoint, so a beacon can exploit whichever
+evidence class is not monitored. We are not aware of prior work in this area
+that reports the persistence of false exclusions as opposed to their rate,
+though our search was not exhaustive. Reported accuracy also depends on the
+attack model, topology, mobility, traffic and attacker density, and near the
+ceiling a one-point difference says less than the evaluation conditions do;
+in our dense network every single-evidence configuration had perfect recall
+against the attack it can observe and near zero against the other.
 
 \section{Network and Threat Model}
 \label{sec:model}
@@ -515,15 +472,11 @@ delivery and produces no localisation anomaly.
 \textbf{A3, hybrid at half intensity.} The compromised beacon applies both
 behaviours with each halved: offset $\delta/2$ and drop probability $p/2$.
 
-The choice to halve rather than compound is deliberate. Compounding both
-behaviours at full strength produces an attacker that is more conspicuous on
-every axis at once, which tests nothing A1 and A2 do not already test.
-Halving produces an attacker that is less conspicuous on each axis while
-remaining malicious on both. That is the configuration under which a fusion
-advantage, if the mechanism confers one, should appear, because each
-single-evidence branch operates closer to its detection threshold. A3 is
-therefore a test of the fusion hypothesis and not a demonstration of it,
-and Section~\ref{sec:sweep} sweeps its intensity.
+Compounding both behaviours at full strength would produce stronger anomalies
+in both evidence streams and add little beyond A1 and A2. Halving keeps the
+attacker malicious on both axes while bringing each branch closer to its
+detection threshold, which is where a fusion advantage, if any, should
+appear; Section~\ref{sec:sweep} sweeps its intensity.
 
 \begin{table}[!t]
 \caption{Principal notation.}
@@ -595,7 +548,7 @@ in Table~\ref{tab:notation}.
 \draw[arr, orange!60!black] (con) -- (iset);
 \draw[arr, orange!60!black] (iset) -- (rec);
 \draw[arr, dashed, orange!60!black] (rec.west) -| node[pos=0.3, above, font=\scriptsize]{release if revised (E, E$'$)} (nor.south);
-\node[note, right=3mm of s1] {Unit variance under the null for any weights, so one threshold serves all configurations (Sec.~\ref{sec:calib}).};
+\node[note, right=3mm of s1] {One-sided branch scores; threshold fixed in advance and its false-alarm rate measured on clean runs (Sec.~\ref{sec:calib}).};
 \node[note, right=3mm of s2] {$T^I$: trimmed peer mean, one recommender capped at $\kappa=0.3$. $T^H$: asymmetric EWMA, $\lambda_\downarrow=0.5$, $\lambda_\uparrow=0.9$.};
 \node[note, right=3mm of iset] {Policies D, D$_w$, D$_1$ isolate before confirmation and never release; E and E$'$ isolate only from Confirmed and can release.};
 \end{tikzpicture}}
@@ -615,42 +568,50 @@ forwarded and received for forwarding. The behavioural observable is the
 forwarding ratio
 \begin{equation}
 \label{eq:fr}
-FR_i(t) = \frac{P_i^{fwd}(t)}{P_i^{recv}(t) + \epsilon},
+FR_i(t) = \frac{P_i^{fwd}(t)}{P_i^{recv}(t)},
 \end{equation}
-with $\epsilon$ guarding against division by zero.
+defined only in windows with at least five transit packets. In other windows
+the behavioural branch has no evidence on $i$; a node with nothing to forward
+is not scored as having forwarded nothing. In the simulation the forwarding
+counters are recorded per node, so every observer of a beacon sees the same
+behavioural observation and packet loss on the beacon's links is not separated
+from deliberate dropping; a deployment would estimate the ratio by overhearing,
+with more noise.
 
-We use a single behavioural observable. Composite scores of the form
-$w_1 FR_i + w_2(1-DR_i)$ collapse to $(w_1 + w_2) FR_i$, because the drop ratio
-is $DR_i = 1 - FR_i$, so they count one observable twice. Genuinely independent
-observables, such as routing-response consistency, would each need their own
-null calibration and are outside our scope.
+We use a single behavioural observable; composite scores such as
+$w_1 FR_i + w_2(1-DR_i)$ reduce to $(w_1+w_2)FR_i$ because $DR_i = 1-FR_i$.
 
 The observable is standardised against contemporaneous peers rather than a
 static calibrated baseline. Benign congestion depresses forwarding across all
 nodes in a neighbourhood simultaneously; measured against a fixed baseline
-this registers as individual misbehaviour, whereas measured against peers
-observed in the same window a network-wide depression cancels. If
+this registers as individual misbehaviour, whereas peer-relative
+standardisation largely removes a common reduction. If
 $\mathcal{P}_i$ is the peer set of $i$ with at least $n_{min}$ members,
 \begin{equation}
 \label{eq:zb}
-z_B(w) = \frac{FR_i(w) - \mu(\mathcal{P}_i, w)}{\sigma(\mathcal{P}_i, w) + \epsilon},
+z_B(w) = \frac{FR_i(w) - \mu(\mathcal{P}_i, w)}{\sigma(\mathcal{P}_i, w)},
 \end{equation}
-falling back to the static calibrated null where the peer set is too small to
-estimate. Equation~\eqref{eq:zb} is the quantity that enters fusion.
+with $\mu$ the peer median and $\sigma$ the peer median absolute deviation
+(scaled by 1.4826), floored at half
+the calibrated scale, so that a quiet window in which every node forwards
+everything cannot make a one-packet deviation look extreme. Where the peer set
+is too small the static calibrated null is used. Equation~\eqref{eq:zb} is the quantity that enters fusion.
 
 \subsection{Localisation evidence}
 
 \subsubsection{Range residual}
 
-The detector is not given the beacon's true position: a node in a MANET has no
-such oracle, and a model that consumes one is not implementable. We therefore
-score the internal inconsistency of what the beacon broadcasts, which requires
-only quantities an observer can measure.
+The detector is not given the target beacon's true position, which observers
+in a MANET cannot access. It scores the inconsistency between what the beacon
+advertises and what an observer measures.
 
 For observer $j$ receiving a beacon from $i$, let $\hat d_{ij}$ be the distance
 implied by measured RSSI under the calibrated path-loss model, and
 $\tilde d_{ij}$ the distance implied by the coordinates the beacon advertises
-together with $j$'s own position estimate. The range residual is
+together with $j$'s own position. Observers are assumed to know their own
+positions, for example from GNSS or an earlier localisation round; in the
+simulation an observer's position is taken from its mobility model, which is
+optimistic. The range residual is
 \begin{equation}
 \label{eq:resid}
 r_{ij}(w) = \bigl| \hat d_{ij}(w) - \tilde d_{ij}(w) \bigr|,
@@ -659,19 +620,24 @@ and the standardised localisation evidence is $r_{ij}$ scored against the
 residual null distribution calibrated on clean-network runs,
 \begin{equation}
 \label{eq:zl}
-z_L(w) = \frac{r_{ij}(w) - \mu_r}{\sigma_r + \epsilon}.
+z_L(w) = \frac{r_{ij}(w) - \mu_r}{\sigma_r},
 \end{equation}
-A beacon displaced by $\delta$ inflates $\tilde d_{ij}$ without changing
-$\hat d_{ij}$, so $r_{ij}$ grows with $\delta$; an honest beacon leaves $r_{ij}$
-at the measurement noise floor. True positions appear in our logs only for
-labelling detections as correct or incorrect after the fact.
+with $\mu_r$ and $\sigma_r$ the median and robust scale of honest residuals.
+A falsified position changes $\tilde d_{ij}$ but not $\hat d_{ij}$. The
+resulting inconsistency depends on the displacement direction and the
+observer's location: an observer towards which, or around which, the beacon
+is displaced may see little change, while observers in other directions see
+the residual grow, which is why evidence from several observers is combined.
+An honest beacon leaves $r_{ij}$ at the level set by ranging error. True
+positions of targets appear in our logs only for labelling detections after
+the fact.
 
-Two consequences follow. First, the residual is bounded below by RSSI ranging
-error, so the attack is undetectable for offsets comparable to that error; the
-detection floor is a property of the ranging channel and not of the fusion
-rule. Second, an attacker who could also manipulate the RSSI observed by its
-neighbours could suppress the residual. Our threat model does not include
-physical-layer power manipulation, and we leave it as an open gap.
+Two consequences follow. First, ranging error limits sensitivity: offsets
+comparable to it are hard to separate from noise, so the detection floor is a
+property of the ranging channel and not of the fusion rule. Second, an
+attacker who could also manipulate the RSSI observed by its neighbours could
+suppress the residual; physical-layer power manipulation is outside the
+evaluated threat model.
 
 \subsection{Stage one: evidence fusion}
 
@@ -681,16 +647,18 @@ The two standardised statistics point in opposite directions with respect to
 misbehaviour. A malicious beacon depresses its forwarding ratio, so $z_B$
 becomes large and negative; it inflates its range residual, so $z_L$ becomes
 large and positive. Summing the two as they stand would allow a node
-misbehaving on both axes to cancel its own evidence. We therefore define a
-common one-sided anomaly scale on which larger means more suspicious,
+misbehaving on both axes to cancel its own evidence. We therefore define
+one-sided anomaly scores on which larger means more suspicious,
 \begin{equation}
 \label{eq:orient}
-A_B(w) = -z_B(w), \qquad A_L(w) = +z_L(w),
+A_B(w) = \max\bigl(-z_B(w), 0\bigr), \qquad A_L(w) = \max\bigl(z_L(w), 0\bigr),
 \end{equation}
-and all subsequent fusion operates on $A_B$ and $A_L$. The sign convention is
-trivial once stated, but Online Resource~1 (Sect.~S3) shows that getting it
-wrong produces a detector that fails specifically on hybrid attacks while
-continuing to work on single-axis ones.
+and all fusion operates on $A_B$ and $A_L$. Deviations in the benign direction
+(forwarding more than peers, or a residual below the null centre) are set to
+zero rather than counted as evidence. Orientation matters: Online Resource~1
+(Sect.~S3) shows analytically that summing unoriented statistics lets a
+hybrid attacker's two anomalies cancel while single-axis attacks are still
+caught.
 
 \subsubsection{Confidence-weighted fusion}
 
@@ -718,71 +686,55 @@ Z_{ij}(w) = \frac{\tilde\omega_B A_B(w) + \tilde\omega_L A_L(w)}
                  {\sqrt{\tilde\omega_B^2 + \tilde\omega_L^2}}.
 \end{equation}
 A branch with no observations in a window has $c = 0$ and drops out, leaving
-the remaining branch unchanged; this is why the confidence factor appears
-inside the normalisation.
+the remaining branch unchanged. If neither branch has observations the
+statistic is undefined, and the observer holds no opinion on the target in
+that window.
 
 Direct trust is the fused statistic mapped through the Gaussian kernel
 \begin{equation}
 \label{eq:phi}
 T^D_{ij}(w) = \phi\bigl(Z_{ij}(w)\bigr) = \exp\bigl(-\tfrac12 Z_{ij}(w)^2\bigr),
 \end{equation}
-so that $T^D = 1$ for a beacon indistinguishable from the calibrated null and
-$T^D \to 0$ as the fused statistic moves into either tail. Thresholds on $T^D$
-therefore correspond to thresholds on $|Z|$: the values used here,
-$\tau_M = 0.40$ and $\tau_N = 0.70$, correspond to $|Z| = 1.354$ and
-$|Z| = 0.845$, two-sided null tail probabilities of 0.176 and 0.398.
-
-Two properties of~\eqref{eq:phi} matter. It is even in $Z$, so a deviation in
-either direction reduces trust equally; this is deliberate, since a beacon
-forwarding implausibly more traffic than its peers is as anomalous as one
-forwarding less. Because $\phi$ is applied after fusion rather than before
-it, the two-sidedness does not rescue a sign error: it is the fused $Z$ that is
-folded, not the individual branches.
+so that $T^D = 1$ when neither branch is anomalous ($Z = 0$) and $T^D \to 0$
+as $Z$ grows. Because $Z \ge 0$, thresholds on $T^D$ correspond to thresholds
+on $Z$: $\tau_M = 0.40$ and $\tau_N = 0.70$ correspond to $Z = 1.354$ and
+$Z = 0.845$.
 
 \subsubsection{Calibrating the fused statistic}
 \label{sec:calib}
 
-The combination rule matters less than how its output is thresholded. Let
-$s_B, s_L \in [0,1]$ be evidence scores and $C = \omega_B s_B + \omega_L s_L$
-with $\omega_B + \omega_L = 1$. Then
+The combination rule matters less than how its output is thresholded. For
+scores $s_B, s_L \in [0,1]$ and a convex combination
+$C = \omega_B s_B + \omega_L s_L$,
 \begin{equation}
 \label{eq:convex}
 \min(s_B, s_L) \le C \le \max(s_B, s_L),
 \end{equation}
-so if both scores lie on the benign side of a threshold~$\tau$, so does $C$. A
-detector that applies the single-branch threshold to a convex combination
-therefore cannot confirm an attacker that both branches miss. Tables built
-this way will still show the fused row ahead of the weaker branch, because a
-mean of a strong score and a weak one exceeds the weak one; the apparent
-advantage comes from the comparison and not from the mechanism.
+so a detector that reuses the single-branch threshold on $C$ cannot confirm
+an attacker that both branches miss, although a table will still show the
+fused row ahead of the weaker branch.
 
-The bound is a consequence of reusing $\tau$, not of averaging as such. For two
-independent standardised branches the arithmetic mean
-$\bar z = (z_B + z_L)/2$ has standard deviation $1/\sqrt2$ under the null, so a
-threshold recalibrated to the same false-positive rate is $\tau/\sqrt2$, and
-the rule $\bar z > \tau/\sqrt2$ is identical to the equal-weight Stouffer rule
-$(z_B + z_L)/\sqrt2 > \tau$. What the fusion hypothesis requires is a combined
-statistic calibrated against its own null distribution. Weighted Stouffer
-combination~\eqref{eq:stouffer} is unit variance under the null whatever the
-weights, so a single threshold serves every configuration and the hypothesis
-becomes falsifiable: two branches each at $z = 1.5$ combine, with equal
-weights, to $Z = 2.12$.
+The bound comes from reusing the threshold, not from averaging: for two
+independent standardised branches the rule
+$\bar z = (z_B + z_L)/2 > \tau/\sqrt2$ is identical to the equal-weight
+Stouffer rule $(z_B + z_L)/\sqrt2 > \tau$. What the fusion hypothesis needs is
+a combined statistic calibrated against its own null.
 
-This argument disqualifies uncalibrated combination; it does not make
-Stouffer's method the best calibrated rule. Fisher's method, likelihood-ratio
-and Bayesian fusion, Dempster--Shafer combination~\cite{singh2020self} and
-learned rules can be calibrated in the same sense. We chose Stouffer's method
-because it needs no likelihood model for either branch, admits per-branch
-weights~\cite{whitlock2005weighted}, and degrades gracefully when one branch
-has no observations, which is frequent under mobility. Section~\ref{sec:sweep}
-compares it with a disjunctive rule only.
+Fisher's method, likelihood-ratio and Bayesian fusion, Dempster--Shafer
+combination~\cite{singh2020self} and learned rules can be calibrated in the
+same sense. We chose Stouffer's method because it needs no likelihood model,
+admits per-branch weights~\cite{whitlock2005weighted}, and reduces to the
+available branch when the other has no observations, which is frequent under
+mobility.
 
-Equation~\eqref{eq:stouffer} assumes $z_B$ and $z_L$ are independent under the
-null. In our attack scenarios they are close to independent by construction,
-because A1 and A2 disturb disjoint observables. Under a correlated failure,
-such as congestion coinciding with a mobility-induced ranging error, the fused
-statistic would be optimistic; correcting for it requires an estimated
-correlation term.
+Equation~\eqref{eq:stouffer} treats the branches as independent under the
+null. Over clean observer-windows in which both were available, the
+correlation between the two standardised deviations was $-0.009$ at 0\,dB
+(per-seed 5th--95th percentiles $-0.06$ and $0.06$), 0.002 at 4\,dB and 0.023
+at 8\,dB, so independence is a reasonable approximation here. Under a
+correlated failure, such as congestion coinciding with a ranging error, the
+fused statistic would be optimistic, and the denominator would need a
+covariance term, $\sqrt{\tilde\omega_B^2+\tilde\omega_L^2+2\rho\,\tilde\omega_B\tilde\omega_L}$.
 
 \subsection{Stage two: trust aggregation}
 
@@ -796,8 +748,9 @@ T_{ij}(t) = \frac{w_D T^D_{ij}(t) + w_I T^I_{ij}(t) + w_H T^H_{ij}(t-1)}{w_D + w
 renormalised over the terms defined in the window. Indirect trust $T^I_{ij}$ is
 a trimmed mean (trim fraction 0.2) of the direct trust that observers other
 than $j$ hold in $i$, with any single recommender's influence capped at
-$\kappa = 0.3$, so that no minority of recommenders can move it
-arbitrarily~\cite{liu2008attack}. Historical trust $T^H_{ij}$ is an
+$\kappa = 0.3$, which limits how far any single recommendation can move the
+mean; both values are design choices, set before the campaign and not
+tuned. Historical trust $T^H_{ij}$ is an
 exponentially weighted average of past combined trust with asymmetric decay,
 $\lambda_\downarrow = 0.5$ when trust falls and $\lambda_\uparrow = 0.9$ when
 it rises, so wrongly trusting an attacker costs more than briefly distrusting
@@ -815,48 +768,39 @@ over observers holding a defined opinion in that window,
 C_i(t) = \operatorname{median}\{\, T_{ij}(t) : j \in O_i(t) \,\},
 \end{equation}
 where $O_i(t)$ is that observer set and $|O_i(t)| \ge 3$ is required for any
-verdict. The median prevents a single observer with an extreme value from
-moving the collapsed confidence. The confidence may optionally be smoothed,
+verdict. The median limits the influence of extreme observer values and
+resists contamination of fewer than half of the observers. The confidence may optionally be smoothed,
 $\hat C_i(t) = \gamma C_i(t) + (1-\gamma)\hat C_i(t-1)$, though the evaluated
 configuration uses $\gamma = 1$, so temporal memory enters the decision through
-the persistence requirement and not through smoothing. The verdict map is
+the persistence requirement and not through smoothing.
+
+Each window is first classified. It is \emph{malicious} for target $i$ if
+$\hat C_i(t) < \tau_M$, at least three observers hold an opinion, at least a
+fraction $a_{min} = 0.5$ of them hold direct trust below $\tau_M$, and the
+evidence is adequate: either both branches have data from some observer, or
+the one available branch is extreme, with median score
+$\exp(-A^2/2) \le \tau_X = 0.10$ across observers ($A \ge 2.146$). It is
+\emph{clean} if $\hat C_i(t) \ge \tau_N$ and \emph{uninformative} if no
+observer holds an opinion. With $M_i(t)$ the number of consecutive malicious
+windows and $G_i(t)$ the number of consecutive clean windows, the state is
 \begin{equation}
 \label{eq:verdict}
 S_i(t) =
 \begin{cases}
-\textsc{Normal}, & \hat C_i(t) \ge \tau_N,\\
-\textsc{Suspicious}, & \tau_M < \hat C_i(t) < \tau_N,\\
-\textsc{Confirmed}, & \hat C_i(t) \le \tau_M,
+\textsc{Confirmed}, & \text{if } S_i(t-1) = \textsc{Confirmed} \text{ and } G_i(t) < K_c,\\
+  & \text{or } S_i(t-1) \ne \textsc{Confirmed} \text{ and } M_i(t) \ge K;\\
+\textsc{Normal}, & \text{else if } S_i(t-1) = \textsc{Confirmed} \text{ or } \hat C_i(t) \ge \tau_N;\\
+\textsc{Suspicious}, & \text{else if } \hat C_i(t) < \tau_N;\\
+S_i(t-1), & \text{otherwise (uninformative window)},
 \end{cases}
 \end{equation}
-with $0 \le \tau_M < \tau_N \le 1$. Confirmation also requires
-persistence,
-\begin{equation}
-\label{eq:persist}
-M_i(t) = \sum_{k=0}^{W-1} \mathbb{I}\bigl[\hat C_i(t-k) \le \tau_M\bigr],
-\end{equation}
-with $W = K = 3$, so beacon $i$ is confirmed only if the three most recent
-windows all satisfy the condition. A verdict also requires agreement: at
-least a fraction $a_{min} = 0.5$ of observers holding a defined opinion, and no
-fewer than three observers, must place the target below $\tau_M$ in the same
-window.
-
-Three further rules complete the decision logic.
-
-\textbf{Single-branch override.} An observer whose direct trust falls below
-$\tau_X = 0.10$, corresponding to $|Z| \ge 2.146$, can confirm a target without
-satisfying the agreement fraction. An attack visible to only one evidence class
-produces one branch far into its tail while the other stays at the null, and
-requiring majority agreement there would suppress the detection the
-architecture is meant to enable. The override is essential to the coverage
-result: under A1 the behavioural branch contributes nothing, and confirmation
-proceeds on localisation evidence alone. The A1 and A2 results should be
-attributed to fusion together with this override.
-
-\textbf{Asymmetric clearing.} Leaving the confirmed state requires $K_c = 12$
-consecutive clean windows against the $K = 3$ required to enter it, a four-fold
-asymmetry in the same direction as the trust decay constants. This rule gives
-policy E its release behaviour.
+evaluated in that order, with $K = 3$ and $K_c = 12$. An uninformative window
+resets $M_i$ but not $G_i$, so missing evidence neither confirms a beacon nor
+blocks its recovery. The adequacy condition stops a beacon being confirmed on
+thin evidence from one branch; when both branches have data it is always met.
+It restricts, rather than enables, single-branch confirmation. The four-fold
+asymmetry between $K$ and $K_c$ runs in the same direction as the trust decay
+constants and gives policy E its release behaviour.
 
 \textbf{Evidence-aware release.} Isolation removes a beacon from forwarding, so
 while it is isolated its behavioural branch receives too few transit packets
@@ -866,7 +810,8 @@ absence of that evidence rather than by its return. Policy E$'$ closes this
 path: a beacon confirmed in a window in which behavioural evidence was
 available is released only on a clean window in which behavioural evidence is
 again available. A beacon confirmed on localisation evidence alone is released
-as under E. Section~\ref{sec:release} measures what the rule costs.
+as under E. Section~\ref{sec:release} measures what the rule costs and shows
+that, in our data, it behaved like permanent isolation after confirmation.
 
 \subsection{Isolation}
 
@@ -888,10 +833,10 @@ AODV.
 
 In each 5\,s step an observer computes one fused statistic per beacon it
 hears, so Stage~1 costs $O(|\mathcal{B}|)$ per observer and
-$O(N|\mathcal{B}|)$ across the network. Indirect trust is a trimmed mean over
-the other observers of a beacon, and the median of~\eqref{eq:median} sorts the
-same set, so each beacon costs $O(|O_i| \log |O_i|)$ per window, with
-$|O_i| \le N-1$. With three to six monitored beacons and at most 50 nodes,
+$O(N|\mathcal{B}|)$ across the network. Indirect trust for each observer is a
+trimmed mean over the other observers of the beacon, so computed per observer
+it costs $O(|O_i|^2 \log |O_i|)$ per beacon and window, with $|O_i| \le N-1$;
+the median of~\eqref{eq:median} adds $O(|O_i| \log |O_i|)$. With three to six monitored beacons and at most 50 nodes,
 this is a few hundred arithmetic operations per node per window. A deployment
 must also exchange recommendations. If each node broadcasts its direct trust
 in every monitored beacon once per step, the network carries $N$ short
@@ -908,8 +853,8 @@ throughput recovery ratio is
 \label{eq:recov}
 R_{TH} = \frac{TH_{after}}{TH_{normal}},
 \end{equation}
-with $TH$ the delivered throughput; a well-behaved mechanism gives
-$R_{TH} \to 1$.
+with $TH$ the delivered throughput, defined when $TH_{normal} > 0$; a
+well-behaved mechanism gives $R_{TH} \to 1$.
 
 Finally we define a false-isolation cost that we believe is under-reported in
 this literature. Let $H$ be the set of honest beacons and $\iota_i(t)$ the
@@ -919,8 +864,8 @@ run of duration $T$ is
 \label{eq:Phi}
 \Phi = \int_0^T \sum_{i \in H} \iota_i(t)\, dt,
 \end{equation}
-in node-seconds. $\Phi$ measures service withdrawn from the network by the
-security mechanism itself. A mechanism with a low false-positive rate may
+in node-seconds, with every honest beacon-second weighted equally. $\Phi$
+measures beacon availability withdrawn by the security mechanism itself. A mechanism with a low false-positive rate may
 still have large $\Phi$ if it never releases. Because $\Phi$ grows with the
 number of honest beacons and with run duration, we also report the
 dimensionless form
@@ -972,7 +917,7 @@ Per-axis position offset (A1) & $\delta$ & 300\,m \\
 Measured mean displacement (A1) & -- & 267\,m \\
 Drop probability (A2) & $p$ & 0.6 \\
 Hybrid scaling (A3) & -- & $\delta/2$, $p/2$ \\
-Runs executed & -- & 780 (Table~\ref{tab:campaign}) \\
+Simulation executions & -- & 780 (Table~\ref{tab:campaign}) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -997,35 +942,33 @@ Trust weights & $w_D$, $w_I$, $w_H$ & 0.5, 0.2, 0.3 \\
 Trim fraction / recommender cap & -- / $\kappa$ & 0.2 / 0.3 \\
 History decay, falling / rising & $\lambda_\downarrow$ / $\lambda_\uparrow$ & 0.5 / 0.9 \\
 Observer agreement & $a_{min}$ & 0.5 \\
-Malicious threshold & $\tau_M$ & 0.40 ($|Z| = 1.354$) \\
-Normal threshold & $\tau_N$ & 0.70 ($|Z| = 0.845$) \\
+Malicious threshold & $\tau_M$ & 0.40 ($Z = 1.354$) \\
+Normal threshold & $\tau_N$ & 0.70 ($Z = 0.845$) \\
 Persistence / clearing persistence & $K$ / $K_c$ & 3 / 12 windows \\
 Minimum observers & -- & 3 \\
-Single-branch override & $\tau_X$ & 0.10 ($|Z| = 2.146$) \\
+Single-branch adequacy & $\tau_X$ & 0.10 ($A = 2.146$) \\
+Peer-scale floor & -- & half the calibrated scale \\
 Bounded transform & $\phi$ & $\exp(-Z^2/2)$, Eq.~\eqref{eq:phi} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Two properties of the radio configuration bound what the localisation branch
-is asked to do. First, the primary campaign disables shadowing, so the channel
-is deterministic log-distance path loss and the only stochasticity entering
-the localisation branch is the 4\,dB measurement noise added at the receiver.
-A real deployment would add multipath, obstruction and correlated shadowing,
-all of which inflate the range residual for honest beacons and raise the
-detection floor; Section~\ref{sec:shadow} repeats the campaign at
-$\sigma_{sh} = 4$ and 8\,dB. Second, the observer inverts distance from
-measured RSSI using the same path-loss parameters,
+The primary campaign disables shadowing, so the only stochasticity in the
+localisation branch is the 4\,dB measurement noise; multipath, obstruction
+and correlated shadowing would raise the residual of honest beacons, and
+Section~\ref{sec:shadow} repeats the campaign at $\sigma_{sh} = 4$ and 8\,dB.
+The observer inverts distance from measured RSSI,
 \begin{equation}
 \label{eq:dhat}
 \hat d_{ij} = 10^{(P_{tx} - P_0 - \mathrm{RSSI}_{ij})/(10\eta)},
 \end{equation}
-so $\hat d_{ij}$ in~\eqref{eq:resid} is derived entirely from a quantity the
-observer measures. No true position enters the detector.
+with path-loss parameters it is assumed to know exactly. No true position of
+a target enters the detector.
 
 The full-intensity attack magnitudes are large. A position offset of
-$\delta = 300$\,m in a $500 \times 500$\,m field is a very large lie, and a
-drop probability of $p = 0.6$ is an aggressive grey hole. Both were chosen to
+$\delta = 300$\,m in a $500 \times 500$\,m field is a substantial position
+falsification, and a drop probability of $p = 0.6$ is a high-probability
+selective-forwarding attack. Both were chosen to
 establish the mechanism, and they do not represent a realistic adversary;
 Section~\ref{sec:sweep} sweeps the hybrid attack down to a displacement of
 3.75\,m and a drop probability of 0.75\%.
@@ -1072,26 +1015,23 @@ density constant: twice the nodes in twice the area, six monitored beacons of
 which two attack, and 14 traffic flows. Its thresholds are likewise
 recalibrated on its own clean seeds.
 
-Table~\ref{tab:campaign} lists the campaign. Three groups of runs repeat
-another part of it (the enforced runs' control arm, the original detection
-runs, and the primary sweep's full-intensity level); every repeated run
+Table~\ref{tab:campaign} lists the campaign. The 780 executions are not 780
+independent observations: they include 25 calibration runs, 45 repeats that
+served as reproducibility checks and 120 closed-loop rounds, and every
+statistical analysis treats the seed as its unit. Every repeated run
 reproduced its counterpart byte for byte, as did a run repeated on a second
-machine with a separately built simulator, and no analysis uses the same
-simulation twice. Throughput recovery, mechanism accounting, localisation
-error and the aggregation ablation come from the original campaign, in which
-isolation is enforced by the simulator. Coverage, latency, false positives and
-$\Phi$ come from the 30-seed campaign, in which each isolation policy is
-replayed offline over the same per-window verdict stream, so every policy's
-$\Phi$ is paired by seed. The replay assumes that an isolation does not alter
-later verdicts. For D, D$_w$ and D$_1$, which never release, a beacon's first
-isolation time is computed exactly from verdicts issued before any isolation;
-E's release times depend on verdicts issued while another beacon may be
-isolated, whose load shifts onto its neighbours. We therefore enforced the
-replayed D$_1$ and E schedules on clean seeds 1--10, re-verified the enforced
-traces with the same calibration and rebuilt each schedule from the verdicts
-produced under isolation (20 runs, Section~\ref{sec:phi}), and iterated this
-loop for three rounds for E and E$'$ on the A2 and clean scenarios
-(Section~\ref{sec:release}). We compare six isolation policies:
+machine. Throughput recovery, mechanism accounting, localisation error and
+the aggregation ablation come from the original campaign, in which the
+simulator enforces isolation. Coverage, latency, false positives and $\Phi$
+come from the 30-seed campaign, in which each policy is replayed offline over
+the same verdict stream, so $\Phi$ is paired by seed. The replay assumes that
+an isolation does not alter later verdicts; this is exact for the first
+isolation under a never-releasing policy but not for E's release times. We
+therefore enforced the replayed D$_1$ and E schedules on clean seeds 1--10,
+re-verified the traces and rebuilt each schedule from the verdicts produced
+under isolation (Section~\ref{sec:phi}), and iterated this for three rounds
+for E and E$'$ on the A2 and clean scenarios (Section~\ref{sec:release}). We
+compare six isolation policies:
 
 \begin{itemize}
 \item \textbf{C, no isolation.} Control.
@@ -1144,34 +1084,29 @@ its reputation falls below $\tau_W$.
 when either fires. This is the disjunctive rule of Section~\ref{sec:sweep}
 applied to two independently designed detectors.
 
-All three thresholds come from the held-out clean calibration seeds of each
-channel and from nothing else: $\rho$ is the 99th percentile of clean
-residuals, $\tau_W$ the 1st percentile of clean reputations, and $\tau'$ the
-smallest alert count at which no calibration run revokes any beacon. At
-0, 4 and 8\,dB this gives $\rho = 63$, 87 and 170\,m, $\tau_W = 0.81$, 0.57
-and 0.38, and $\tau' = 10$, 11 and 15. A sweep of $\tau'$ on the test runs,
-reported for transparency, shows the trade-off the calibration resolves: at
-$\tau' = 5$ LND revoked 31 of 90 honest node-seeds on the clean network, at
-10 three, and at 20 none, while still revoking the A1 attacker in every seed.
+All three thresholds come exclusively from the held-out clean calibration
+seeds of each channel: $\rho$ is the 99th percentile of clean residuals,
+$\tau_W$ the 1st percentile of clean reputations, and $\tau'$ the smallest
+alert count at which no calibration run revokes any beacon. At 0, 4 and
+8\,dB this gives $\rho = 63$, 87 and 170\,m, $\tau_W = 0.81$, 0.57 and 0.38,
+and $\tau' = 10$, 11 and 15.
 
 \subsection{Reproducibility}
 
-The simulator is ns-3.48 built with GCC on Ubuntu under WSL2, with the analysis
-pipeline in Python~3. Runs were executed on a laptop with 8\,GB of memory. Simulator sources, the analysis pipeline and the scripts
-for every campaign are public at
-\url{https://github.com/kraghu356/manet-beacon-trust}. Every run uses an explicit integer seed, so any run is
-reproducible from its scenario, policy and seed. Detection thresholds were
-fixed on the trust scale before any attack scenario was run, and the null
-distributions of $A_B$ and $A_L$ were calibrated on clean-network runs that
-are never used for testing: seeds 101--105 for the 30-seed and shadowing
-campaigns, recalibrated per channel. No threshold was chosen by reference to a
-result reported in this paper. Several simulator parameters are supplied at
-invocation instead of being compiled in, so the released command lines
-define the experiment and the source defaults do not. Statistical intervals are percentile
-bootstrap intervals over seeds (10{,}000 resamples), paired across policies
-where policies share seeds. An AI assistant (Claude, Anthropic) helped write
-parts of the analysis code; the authors reviewed and tested that code, and
-every reported number is regenerated by the released scripts.
+The simulator is ns-3.48 built with GCC on Ubuntu under WSL2; the analysis
+uses Python~3 with NumPy and pandas (minimum versions in the repository's
+requirements file); runs used a laptop with 8\,GB of memory. Simulator
+sources, the analysis pipeline and the campaign scripts are public at
+\url{https://github.com/kraghu356/manet-beacon-trust}, and every run uses an
+explicit integer seed. Thresholds were fixed on the trust scale before any
+attack scenario was run, and the null distributions were calibrated on clean
+runs never used for testing (seeds 101--105, recalibrated per channel).
+Several simulator parameters are supplied at invocation, so the released
+command lines define the experiment. Intervals are percentile bootstrap
+intervals over seeds (10{,}000 resamples), paired where policies share seeds.
+An AI assistant (Claude, Anthropic) helped write parts of the analysis code;
+the authors reviewed and tested that code, and the released scripts
+regenerate every reported number.
 
 \section{Results}
 \label{sec:results}
@@ -1209,48 +1144,34 @@ attacker advertises its true position, and localisation evidence alone
 confirmed it in 0 of 30 seeds; it confirmed no honest beacon in any run of the
 campaign.
 
-A single-evidence detector therefore has a region of the attack space it
-cannot observe, and an adversary who knows which evidence is collected may
-choose to occupy it. This follows from what each evidence class can physically
-observe, and no threshold setting changes it.
+A single-evidence detector therefore cannot observe part of the attack
+space, whatever its threshold. The table shows that collecting both classes
+covers both attacks, not that Stouffer fusion is responsible: a disjunctive
+rule would do the same on A1 and A2, where one branch is far into its tail
+and the other carries no attack signature. Fusion and disjunction separate
+only where both branches are weak, which Section~\ref{sec:sweep} examines.
 
-The scope of the claim is narrow. Table~\ref{tab:coverage} establishes that
-collecting both classes covers both attacks. It does not establish that
-Stouffer fusion is responsible: a disjunctive rule that thresholds each branch
-independently and confirms on either would achieve the same result on A1 and
-A2, because in each case one branch is far into its tail while the other is
-silent. Fusion and disjunction separate only where both branches are weak
-simultaneously. The coverage result is a result about evidence collection; the
-fusion-rule question is taken up in Section~\ref{sec:sweep}.
-
-Two timing quantities are reported and must not be conflated. Detection
-latency is the interval between attack onset and the first window in which the
-attacker is confirmed. Isolation time is the timestamp of the first isolate
-event written to the enforcement schedule. Over 30 seeds, the fused pipeline
-confirmed the attacker in every seed of every attack. Median latency was
+We report detection latency, the interval from attack onset to the first
+confirmed window, separately from isolation time and from attacker exposure
+(Section~\ref{sec:frontier}). Over 30 seeds the fused pipeline confirmed the
+attacker in every seed of every attack (30 of 30; exact binomial 95\%
+interval 88--100\%). Median latency was
 15.0\,s for A1 and A3 and 27.5\,s for A2 (means 20.0, 20.7 and 41.7\,s), with
 a tail of slower confirmations reaching 80, 75 and 160\,s respectively.
 
-The difference between attack classes is a property of the evidence, and the
-model predicts its direction. Behavioural evidence reaches half confidence
-weight at $n_{1/2} = 45$ observations against 5 for localisation
-\eqref{eq:conf}. A2 is observable only through the behavioural branch, so its
-confidence factor climbs an order of magnitude more slowly and confirmation
-waits on the accumulation of transit packets. A1 and A3 are observable through
-localisation, for which a handful of beacon receptions suffice. The constants were
-fixed during calibration and not adjusted afterwards.
+The difference between attack classes follows from the confidence weights:
+behavioural evidence reaches half weight at $n_{1/2} = 45$ transit packets
+against 5 receptions for localisation~\eqref{eq:conf}, so A2, visible only
+behaviourally, waits on packet accumulation. The constants were fixed during
+calibration.
 
 \subsection{Attack intensity and the fusion region}
 \label{sec:region}
 
 All three configurations confirm the A3 attacker in every seed, so the
 experiment designed to show a fusion sensitivity advantage did not show one.
-To locate where an advantage could appear we assume that branch anomaly
-magnitude scales approximately linearly with attack intensity,
-$A(f) \approx f A(1)$. For an RSSI-derived range residual under mobility, and
-for a drop-rate statistic estimated from a finite window, that linearity is
-plausible over a limited range but not guaranteed, so what follows locates the
-region under an idealised model of the detector.
+To locate where one could appear we assume, as an idealisation, that branch
+anomaly scales linearly with attack intensity, $A(f) \approx f A(1)$.
 
 Let $\theta_B$ and $\theta_L$ be the intensities at which each branch alone
 reaches the decision threshold, so that branch $X$ has anomaly
@@ -1288,17 +1209,18 @@ branch carries more weight (1.618 at twice the weight).
 The condition concerns the attack family, not the detector. In units of the
 decision threshold, $u = A_L/\theta$ and $v = A_B/\theta$, a branch confirms
 alone when its coordinate reaches 1, and with equal weights the fused
-statistic confirms when $u + v \ge \sqrt2$, so the fusion-only region is the
-triangle
+statistic confirms when $u + v \ge \sqrt2$. Since the anomaly scores are
+non-negative, the fusion-only region is the triangle
 \begin{equation}
 \label{eq:wedge}
-u < 1, \qquad v < 1, \qquad u + v > \sqrt2,
+0 \le u < 1, \qquad 0 \le v < 1, \qquad u + v \ge \sqrt2,
 \end{equation}
-which is non-empty for every Stouffer detector with positive weights. Scaling
+and for unequal positive weights it is a similar, non-empty triangle. Scaling
 an attack by intensity $f$ moves it along the ray
 $(u, v) = f\,(1/\theta_L, 1/\theta_B)$, and~\eqref{eq:ratio} is the condition
-for that ray to cross the triangle. A lopsided attack crosses the more
-sensitive branch's threshold first and misses the region. The ratio $r$ can be
+for that ray to cross the triangle. An attack with very unequal branch
+sensitivities crosses the more sensitive branch's threshold first and misses
+the region. The ratio $r$ can be
 read from single-branch detection curves before any fusion experiment;
 Section~\ref{sec:sweep} tests it on two families that differ only in their
 mix.
@@ -1307,13 +1229,14 @@ mix.
 \label{sec:fp}
 
 Over the 30-seed campaign the fused pipeline confirmed 9 of 90 honest
-node-seeds on the clean network (10\%, Wilson 95\% interval 5.4--17.9\%) and 21
-of 180 under attack (11.7\%, 7.8--17.2\%). The behavioural branch alone
+node-seeds on the clean network (10\%; 95\% interval 4.4--16.7\%) and 21
+of 180 under attack (11.7\%; 7.2--16.7\%). The intervals bootstrap over runs,
+because the beacons of one run share topology and traffic. The behavioural branch alone
 confirmed 15 of 90 on the clean network and 35 of 180 under attack; the
 localisation branch alone confirmed none. False confirmations are therefore a
 property of the behavioural branch, whose peer-relative score fires whenever a
 beacon's forwarding departs from its contemporaneous neighbours for benign
-reasons such as mobility. Fusion with a silent localisation branch damps
+reasons such as mobility. Fusion with a localisation branch at its null damps
 these confirmations without removing them. With three monitored beacons per run, one false
 positive moves per-run accuracy by 33 percentage points, which is why we
 report counts instead of accuracy.
@@ -1345,50 +1268,47 @@ exceeds disjunction.}
 Behavioural detection falls from 8 of 10 at 15\,m to 6, 3 and 0 of 10 at 11.25,
 7.5 and 3.75\,m; it reaches half detection at $\theta_B = 9.8$\,m, interpolated
 on log intensity. Localisation evidence reaches half detection at
-$\theta_L = 35.7$\,m. The measured ratio is $r = 3.63$. Resampling each level's
-ten seeds as independent Bernoulli trials gives a bootstrap 95\% interval of
-[2.67, 5.47], and fewer than 0.5\% of resamples fall below $1+\sqrt2$. Since
+$\theta_L = 35.7$\,m. The measured ratio is $r = 3.63$. Resampling whole seeds
+across all eleven levels gives a bootstrap 95\% interval of [2.59, 5.23], and
+0.9\% of resamples fall below $1+\sqrt2$. Since
 the less sensitive branch, localisation, carries the larger effective weight
 through~\eqref{eq:conf}, the applicable bound is tighter still. This attack
 family's path does not enter the fusion-only region.
 
-The sweep shows the consequence the bound predicts. Where the behavioural
-branch is near its threshold, adding the weaker localisation branch dilutes
-it: at 11.25\,m fusion confirmed the attacker in 3 of 10 seeds against 6 for
-the disjunctive rule, and at 15\,m in 7 against 8; at every stronger intensity
-both confirmed it in all ten. The mechanism is visible at seed level. Where the
-behavioural branch is anomalous and the localisation branch sits at its null,
-equal-weight Stouffer combination computes $(A_B + 0)/\sqrt2$, attenuating a
-live branch by 29\%, because a branch with adequate sample count carries
-confidence weight whether or not it carries signal. Disjunction is immune,
-since it never mixes the two. The same attenuation works in the opposite
-direction for honest beacons: a benign behavioural deviation that would cross
-the threshold alone is also scaled by $1/\sqrt2$ when the localisation branch
-is at its null. Equal-weight fusion therefore trades sensitivity near the
-threshold for suppression of single-branch false alarms. Sections~\ref{sec:fp},
-\ref{sec:sparse} and~\ref{sec:scale} measure the second side of that trade.
+The sweep shows the consequence. Where the behavioural branch is near its
+threshold, incorporating the less sensitive localisation score reduces the
+fused anomaly: at 11.25\,m fusion confirmed the attacker in 3 of 10 seeds
+against 6 for the disjunctive rule, and at 15\,m in 7 against 8; at stronger
+intensities both confirmed it in all ten. With the localisation branch at its
+null, equal-weight Stouffer combination computes $(A_B + 0)/\sqrt2$,
+attenuating a live branch by 29\%, while disjunction never mixes the two. The
+same attenuation acts on honest beacons, scaling a benign behavioural
+deviation by $1/\sqrt2$, so equal-weight fusion trades sensitivity near the
+threshold for suppression of single-branch false alarms
+(Sections~\ref{sec:fp}, \ref{sec:sparse} and~\ref{sec:scale}).
 
-\subsubsection{Second pairing: the condition predicts the outcome}
+\subsubsection{Second pairing: the outcome follows the condition}
 
 The ratio depends on how the sweep couples the two intensities, and the second
-sweep tests whether~\eqref{eq:ratio} predicts the consequence. The behavioural
+sweep tests whether the outcome follows~\eqref{eq:ratio}. The behavioural
 curve moved exactly as drop probability dictates: 3, 6 and 8 of 10 at drops of
 1.5, 2.25 and 3\% in both sweeps, so behavioural detection depends on the drop
 rate alone. Localisation, which depends on displacement alone, stayed close
 to its primary-sweep value, at $\theta_L = 36.7$\,m. With $\theta_B = 19.7$\,m the ratio falls to $r = 1.87$
-(bootstrap 95\% interval [1.41, 2.21]), inside the equal-weight bound in every
-resample.
+(bootstrap 95\% interval [1.47, 2.45]), inside the equal-weight bound in 85\%
+of resamples.
 
-The outcome changed as the condition predicts. Fusion never confirmed fewer
+The outcome changed in the direction the condition predicts. Fusion never confirmed fewer
 attackers than the disjunctive rule. At $f = 0.15$, at which the behavioural
 branch alone confirmed 6 of 10, fusion confirmed 7: one seed in which neither
 branch crossed its threshold but their combined evidence did. One seed is weak
-evidence and we do not report it as a fusion benefit. What the two sweeps
-establish is that the same detector dilutes or helps depending on how the
-attack family mixes its two misbehaviours, and that the ratio predicting which
-can be measured before fusion is applied. The effective weights vary by window
-through~\eqref{eq:conf}; if localisation carries twice the weight of behaviour,
-the bound tightens to 1.618, which 17\% of resamples satisfy.
+evidence and we do not report it as a fusion benefit. The two sweeps are
+consistent with the same detector diluting or helping depending on how the
+attack family mixes its two misbehaviours. The model is a simplified threshold
+model, and the measured thresholds also depend on persistence, agreement and
+sample availability, so the sweeps support it qualitatively rather than
+validate it. If localisation carries twice the weight of behaviour, the bound
+tightens to 1.618, which 15\% of resamples satisfy.
 
 Taken together with Table~\ref{tab:coverage}, the finding is that evidence
 collection determines coverage, and whether the combination rule adds anything
@@ -1409,7 +1329,9 @@ counts the attacker isolated after onset; FI is honest beacons isolated on the
 clean network; $\bar\Phi$ is clean-network false isolation (E$'$ for the
 pipeline); latency is the median time from onset to isolation, in seconds,
 for A1 / A2 / A3, given only where the attacker was detected in at least half
-the seeds. 30 seeds at 0\,dB and 20 under shadowing.}
+the seeds. 30 seeds at 0\,dB and 20 under shadowing. $^{a}$Includes one seed
+in which the attacker was falsely confirmed 5\,s before onset (19/20 after
+onset).}
 \label{tab:baselines}
 \centering
 \footnotesize
@@ -1425,7 +1347,7 @@ $\sigma_{sh}$ & Method & A1 & A2 & A3 & FI & $\bar\Phi$ & Latency A1 / A2 / A3 \
 4\,dB & LND & 20/20 & 1/20 & 20/20 & 2/60 & 0.005 & 15 / -- / 22.5 \\
       & WD & 4/20 & 20/20 & 13/20 & 7/60 & 0.050 & -- / 60 / 270 \\
       & LND+WD & 20/20 & 20/20 & 20/20 & 8/60 & 0.054 & 15 / 60 / 22.5 \\
-      & Pipeline & 20/20 & 20/20 & 20/20 & 6/60 & 0.045 & 15 / 125 / 20 \\
+      & Pipeline & 20/20$^{a}$ & 20/20$^{a}$ & 20/20$^{a}$ & 6/60 & 0.045 & 15 / 125 / 20 \\
 8\,dB & LND & 20/20 & 0/20 & 20/20 & 1/60 & 0.000 & 20 / -- / 65 \\
       & WD & 0/20 & 20/20 & 3/20 & 0/60 & 0.000 & -- / 120 / -- \\
       & LND+WD & 20/20 & 20/20 & 20/20 & 1/60 & 0.000 & 20 / 120 / 65 \\
@@ -1434,18 +1356,16 @@ $\sigma_{sh}$ & Method & A1 & A2 & A3 & FI & $\bar\Phi$ & Latency A1 / A2 / A3 \
 \end{tabular}
 \end{table}
 
-The single-evidence baselines reproduce the coverage result with detectors
-we did not design. The localisation-only detector revoked the A1 and A3
-attackers in every seed of every channel and the A2 attacker in at most 2 of
-30, and those few revocations came at least 225\,s after onset, at about the
-rate at which it revoked honest beacons. The behaviour-only detector isolated
-the A2 attacker in every seed and the A1 attacker in at most 4 of 20. Each
-literature family is blind to the attack outside its evidence class, as
-Table~\ref{tab:families} predicts from published descriptions.
+The single-evidence baselines reproduce the coverage result with detectors we
+did not design: LND revoked the A1 and A3 attackers in every seed and the A2
+attacker in at most 2 of 30, at least 225\,s after onset and at about its
+rate on honest beacons; WD isolated the A2 attacker in every seed and the A1
+attacker in at most 4 of 20.
 
 The disjunction of the two baselines is the more instructive comparison, and
-on it the pipeline does not win. LND+WD covered every attack in every channel
-with false isolation statistically indistinguishable from the pipeline's: the
+the pipeline does not outperform it. LND+WD covered every attack in every
+channel with false isolation not statistically distinguishable from the
+pipeline's: the
 paired difference in clean-network $\Phi$ (pipeline minus LND+WD) was 19
 node-seconds at 0\,dB (95\% CI $[-22, 61]$) and $-10$ at 4\,dB ($[-62, 43]$),
 and both were zero at 8\,dB. It isolated attackers as fast or faster. The
@@ -1453,57 +1373,32 @@ pipeline was slower by a mean of 3.7\,s on A1 at 0\,dB (CI $[2.0, 5.2]$), by
 60\,s on A2 at 4\,dB ($[18, 104]$) and by 77\,s on A3 at 8\,dB ($[33, 122]$),
 and no paired interval showed it faster.
 
-This is what Section~\ref{sec:region} predicts. A1 and A2 each disturb one
-branch only, and A3 at its evaluated intensity lies above both branches'
-individual thresholds rather than in the fusion-only region, so for every
-attack evaluated here a disjunction loses nothing to fusion and
-avoids the attenuation of a live branch by a silent one. The latency gap is
-largest under shadowing, plausibly because the pipeline's behavioural branch
-also waits for its confidence weight to saturate, which a reputation
-threshold does not. In this network, therefore, the pipeline's detection is
-matched by two calibrated classical detectors run in parallel.
-Sections~\ref{sec:sparse} and~\ref{sec:scale} show that this does not carry
-over to a sparse or a larger network; there the same disjunction withdrew
-11--24\% of honest-beacon service against 0--3\% for the pipeline.
+This is consistent with Section~\ref{sec:region}: A1 and A2 each disturb one
+branch, and A3 at its evaluated intensity lies above both branches'
+thresholds, so a disjunction loses nothing to fusion and avoids attenuating a
+live branch. The latency gap is largest under shadowing, plausibly because
+the pipeline's behavioural branch waits for its confidence weight to
+saturate. The two detectors also differ in peer-relative scoring, confidence
+weighting, persistence and thresholds, so their differences cannot be
+attributed to fusion alone. In the sparse and larger networks
+(Sections~\ref{sec:sparse} and~\ref{sec:scale}) the comparison differs: the
+disjunction withdrew 11--24\% of honest-beacon service against 0--3\% for the
+pipeline.
 
 \subsection{Isolation policy under attack}
 \label{sec:policy}
 
-Table~\ref{tab:policy} reports the enforced runs of
-the original campaign, five seeds per cell, and Online Resource~1 (Figs.~S3 and S4)
-shows the recovery intervals and the time
-of first isolation under each policy over the 30-seed campaign. Detection is
+Online Resource~1 (Table~S5) reports the enforced runs of the original
+campaign, five seeds per cell, and Figs.~S3 and S4 show the time of first
+isolation and the recovery intervals under each policy. Detection is
 identical across policies within each attack: the policies differ only in what
 follows a verdict.
 
-\begin{table}[!t]
-\caption{Isolation policy comparison in the enforced runs, five seeds per cell.
-Times in seconds, means over seeds; the attack begins at $t = 30$\,s. Policy C performs no
-isolation.}
-\label{tab:policy}
-\centering
-\footnotesize
-\begin{tabular}{@{}llccc@{}}
-\toprule
-Attack & Policy & Isolation time & $R_{TH}$ & Recovery time \\
-\midrule
-A1 & C & -- & 0.97 & -- \\
-   & D & 20.0 & 0.92 & 5.2 \\
-   & E & 45.0 & 0.95 & 44.8 \\
-A2 & C & -- & 0.93 & -- \\
-   & D & 20.0 & 0.94 & 6.2 \\
-   & E & 54.0 & 0.90 & 25.6 \\
-A3 & C & -- & 0.93 & -- \\
-   & D & 20.0 & 0.95 & 4.2 \\
-   & E & 45.0 & 0.94 & 35.0 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 Policy D first isolates at a median of 15\,s in every scenario, including the
 clean network, before the attack begins at 30\,s, so what it removes cannot be
-the attacker and its fast recovery time of 4.2--6.2\,s is an artefact. The
-20.0\,s in Table~\ref{tab:policy} is a five-seed mean (seeds 10--35\,s) under
+the attacker, and its apparently short recovery time of 4.2--6.2\,s results
+from isolation before attack onset. The
+20.0\,s in Table~S5 is a five-seed mean (seeds 10--35\,s) under
 the original campaign's calibration. D$_w$ and D$_1$ first isolate at medians
 of 30 and 35\,s. Policy E first isolates at a median of 45\,s under A1 and A3
 and 57.5\,s under A2, which is 30\,s plus the detection latency.
@@ -1519,35 +1414,9 @@ window is short relative to throughput variance, and is not used.
 
 The comparison that separates the policies is not made under attack. On a clean
 network every isolation is a false isolation, and $\Phi$ from~\eqref{eq:Phi} is
-directly measurable. Table~\ref{tab:phivariants} reports
-it over 30 seeds for every policy, on the clean network and under each attack.
-
-\begin{table}[!t]
-\caption{Cumulative false isolation $\Phi$ (node-seconds) of honest beacons by
-policy, 30 seeds. Honest isolated counts node-seeds; 95\% intervals are
-percentile bootstrap over seeds. The final column is the paired difference from
-policy E.}
-\label{tab:phivariants}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llcrcc@{}}
-\toprule
-Network & Policy & Honest isolated & $\Phi$ & 95\% CI & $\Phi - \Phi_E$ [95\% CI] \\
-\midrule
-Clean & D     & 90/90 & 1052 & [1025, 1077] & 1005 [964, 1044] \\
-      & D$_w$ & 90/90 & 1018 & [994, 1039]  & 971 [933, 1006] \\
-      & D$_1$ & 88/90 & 897  & [843, 950]   & 851 [785, 911] \\
-      & E     & 9/90  & 47   & [18, 79]     & -- \\
-A1    & D$_1$ & 59/60 & 611  & [573, 648]   & 565 [519, 609] \\
-      & E     & 8/60  & 47   & [18, 79]     & -- \\
-A2    & D$_1$ & 58/60 & 587  & [532, 638]   & 557 [499, 612] \\
-      & E     & 7/60  & 30   & [10, 54]     & -- \\
-A3    & D$_1$ & 59/60 & 586  & [526, 639]   & 571 [514, 625] \\
-      & E     & 6/60  & 15   & [2, 31]      & -- \\
-\bottomrule
-\end{tabular}
-\end{table}
+directly measurable. Table~\ref{tab:release} reports $\bar\Phi$ for D$_1$, E
+and E$'$ under every condition, and Online Resource~1 (Table~S6) gives $\Phi$
+with bootstrap intervals for all immediate policies.
 
 Policy D isolates on the first suspicious window, which typically falls before
 any attacker is active. To test whether the comparison rests on this start-up
@@ -1561,25 +1430,20 @@ Removing the persistence requirement alone is therefore enough to isolate
 nearly every honest beacon, and under attack every paired interval also
 excludes zero.
 
-The replay itself was tested on clean seeds 1--10 by enforcing the replayed
-schedules and rebuilding them from the verdicts issued under isolation
-(Section~\ref{sec:method}). Isolation lowered $\Phi$ for both policies: D$_1$
-from 910.5 to 829.5 node-seconds (paired difference $-81$, 95\% CI
-$[-201.5, 45.5]$) and E from 32.5 to 24.5 (difference $-8$, CI $[-22, 0]$).
-Neither interval excludes zero, and per seed the D$_1$ difference ranged from
-$-370$ to $+295$, so the replay is unbiased within this resolution but noisy
-for the immediate policy, and per-seed values of $\Phi$ for D$_1$ should not
-be read individually. The comparison the paper rests on survived: under
-isolation D$_1$ withdrew 69.1\% of honest-beacon service and E 2.0\%, D$_1$
-exceeded E in all ten seeds, and the paired difference was 805 node-seconds
-(CI $[693.5, 917]$) against 878 in the replay. For E the replay, if anything,
-overstates $\Phi$.
+Enforcing the replayed schedules on clean seeds 1--10 lowered $\Phi$ for both
+policies: D$_1$ from 910.5 to 829.5 node-seconds (paired difference $-81$,
+95\% CI $[-201.5, 45.5]$, per seed $-370$ to $+295$) and E from 32.5 to 24.5
+($-8$, $[-22, 0]$). The paired analysis did not detect a replay bias at this
+sample size, though the D$_1$ estimate is noisy. Under isolation D$_1$ still
+withdrew 69.1\% of honest-beacon service against 2.0\% for E, exceeded E in
+all ten seeds, and the paired difference was 805 node-seconds (CI
+$[693.5, 917]$) against 878 in the replay.
 
 The mechanism is that the policies inherit different bounds. Policy E isolates
 only on confirmation, so its false-isolation rate is bounded by the detector's
 false-confirmation rate of about 10\% (Section~\ref{sec:fp}). The immediate
-policies isolate on weaker evidence, which on an uncontested network fires on
-nearly every monitored beacon. The three-state verdict's contribution is the
+policies isolate on weaker evidence, which in an attack-free network leads to
+the isolation of nearly every monitored beacon. The three-state verdict's contribution is the
 tighter bound; it does not change what the detector can see.
 Section~\ref{sec:release} shows that release contributes little to the gap.
 
@@ -1587,7 +1451,7 @@ The immediate policies are our own constructions. Published schemes usually
 wait for evidence to accumulate: the localisation-only baseline revokes only
 after more than $\tau'$ alerts and the behaviour-only baseline only after 20
 packets, and both had low false isolation in the dense network (0.3\% and
-3.1\%, Table~\ref{tab:baselines}). Table~\ref{tab:phivariants} therefore
+3.1\%, Table~\ref{tab:baselines}). The comparison with D$_1$ therefore
 measures what acting before evidence accumulates costs (about 75\% of
 honest-beacon service), not a comparison with published practice.
 
@@ -1595,24 +1459,21 @@ honest-beacon service), not a comparison with published practice.
 \label{sec:release}
 
 The schedules above were built from verdicts issued while no beacon was
-isolated. Re-verifying the enforced runs of the original campaign exposed a
-behaviour that this construction hides. While a beacon is isolated it
-forwards no transit traffic, so its behavioural branch falls below the
-minimum sample: across the enforced runs behavioural evidence was usable in
-1.6\% of the windows in which a beacon was isolated, against 54\% for the same
-beacons and windows without isolation, while localisation evidence remained
-usable in every window. For the A2 attacker, whose only signature is
-behavioural, the fused trust therefore recovers once it is isolated. When the
-E schedule was rebuilt from the verdicts issued under isolation, the A2
-attacker was isolated at 45--65\,s and released at 115--160\,s in all five
-seeds, after the twelve clean windows that clearing requires. A1 and A3
-remained isolated, because their position lie keeps the localisation branch
-in its tail. In a closed loop E would therefore cycle a forwarding attacker
-between isolation and re-admission. Unlike timed redemption or an on--off
+isolated. While a beacon is isolated it forwards no transit traffic, so its
+behavioural branch falls below the minimum sample: in the enforced runs
+behavioural evidence was usable in 1.6\% of isolated windows against 54\% for
+the same beacons and windows without isolation, while localisation evidence
+remained usable throughout. For the A2 attacker, whose only signature is
+behavioural, fused trust therefore recovers once it is isolated. When the E
+schedule was rebuilt from verdicts issued under isolation, the A2 attacker
+was isolated at 45--65\,s and released at 115--160\,s in all five seeds,
+after the twelve clean windows that clearing requires; A1 and A3 stayed
+isolated because their position falsification keeps the localisation branch
+in its tail. Unlike timed redemption or an on--off
 attack~\cite{bansal2003ocean,sun2006attacks}, this needs no timer and no
-change in the attacker's behaviour. The replayed schedules contain milder
-cases of the same effect: even without isolation, E released the attacker in
-7 of the 90 attacked runs of the 30-seed campaign and in 3 of 60 at 4\,dB.
+change in the attacker's behaviour. Even without isolation, E released the
+attacker in 7 of 90 attacked runs of the 30-seed campaign and 3 of 60 at
+4\,dB.
 
 Policy E$'$ (Section~\ref{sec:framework}) releases a beacon confirmed on
 behavioural evidence only when that evidence returns, which an isolated
@@ -1650,102 +1511,63 @@ $\sigma_{sh}$ & Network & $\bar\Phi$ E & $\bar\Phi$ E$'$ & $\bar\Phi$ D$_1$ & D$
 \end{tabular}
 \end{table}
 
-Evidence-aware release removed re-admission entirely: no attacker isolated
-under E$'$ was released, in any of the 209 runs in which one was isolated. The
+No attacker isolated under E$'$ was released, in any of the 209 runs in which
+one was isolated. The
 cost in false isolation was small. On the clean network $\bar\Phi$ rose from
 3.9\% to 5.0\% (paired increase 13 node-seconds, 95\% CI [2, 28]), and E$'$
 withdrew at most 7.5\% of honest-beacon service in any condition. The gap to
 D$_1$ remained between 372 and 837 node-seconds, with every interval
 excluding zero. The small cost has a simple cause: 46 of the 50 honest
 beacons that E$'$ isolated across the three channels were never released, so
-E$'$ amounts to near-permanent isolation on confirmation. Its advantage over
-the immediate policies therefore comes from confirmation gating, not from
-release. Release under E affected few honest beacons, and on the evidence
+E$'$ amounts to near-permanent isolation on confirmation. In
+Section~\ref{sec:frontier} it gave the same false isolation and exposure as
+never releasing after confirmation (K$_3$) in every network. Its advantage
+over the immediate policies therefore comes from confirmation gating, not from
+release, and E$'$ is best read as a conservative, evidence-gated isolation
+policy; safe rehabilitation of a wrongly isolated forwarder was not
+demonstrated. Release under E affected few honest beacons, and on the evidence
 here a releasing policy is worth having only if it can distinguish recovered
 evidence from absent evidence.
 
-Iterating the loop confirmed both findings. Over three rounds on ten seeds,
-E released the A2 attacker in every seed once its own enforced verdicts were
-used: the fraction of post-onset time the attacker spent isolated fell from
-0.88 in the first round to 0.23 in the second, and recovered only to 0.78 in
-the third as the re-admitted attacker was confirmed again, the oscillation the
-mechanism predicts. Under E$'$ the attacker was never released in any round
-and spent 0.88 of the post-onset time isolated throughout. On the clean
-network E$'$ was a fixed point from the first round in all ten seeds, with
-$\Phi$ unchanged at 37 node-seconds, whereas E's $\Phi$ moved between rounds
-(32.5, 24.5, 33.5) in two of the ten.
+Iterating the offline reconstruction, which approximates but is not
+real-time closed-loop operation, confirmed both findings. Over three rounds
+on ten seeds, E released the A2 attacker in every seed: the fraction of
+post-onset time it spent isolated fell from 0.88 to 0.23 and recovered to
+0.78 as it was confirmed again. Under E$'$ it was never released and stayed
+isolated for 0.88 throughout, and on the clean network E$'$ was a fixed point
+in all ten seeds ($\Phi = 37$ node-seconds in every round), whereas E's
+$\Phi$ moved between rounds in two seeds.
 
-The A2 throughput and recovery rows of Table~\ref{tab:policy} were produced
-by a schedule that never released the attacker. They are the rows E$'$ would
-produce, not those of E in a closed loop.
+The A2 throughput and recovery figures of Table~S5 come from a schedule that
+never released the attacker, so they describe E$'$, not E in a closed loop.
 
 \subsection{Robustness to shadowing}
 \label{sec:shadow}
 
-\begin{table}[!t]
-\caption{Shadowing robustness, 20 seeds per cell. ``Confirmed'' is the fused
-pipeline's attacker detections; latency is the median [interquartile range]
-time from attack onset to confirmation, since the distributions are strongly
-right-skewed; $\bar\Phi$ is the fraction of honest-beacon service withdrawn.
-The $\sigma_{sh} = 0$ rows are the 30-seed campaign. In one 4\,dB seed the
-beacon that later attacks was already falsely confirmed 5\,s before onset; in
-the clean run of that seed the false confirmation cleared at 115\,s, but in
-all three attack runs it persisted to the end, so the detection is counted.
-Its latency is undefined and that seed is excluded from the latency columns.
-It is also the single localisation confirmation of A2 at 4\,dB.}
-\label{tab:shadow}
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llccccc@{}}
-\toprule
-$\sigma_{sh}$ & Attack & Beh. & Loc. & Confirmed & Latency (s) & $\bar\Phi$ E / D$_1$ \\
-\midrule
-0\,dB & A1 & 3/30 & 30/30 & 30/30 & 15.0 [15.0--15.0] & 0.058 / 0.764 \\
-      & A2 & 30/30 & 0/30 & 30/30 & 27.5 [15.0--52.5] & 0.037 / 0.734 \\
-      & A3 & 30/30 & 30/30 & 30/30 & 15.0 [15.0--15.0] & 0.018 / 0.732 \\
-      & Clean & -- & -- & -- & -- & 0.039 / 0.748 \\
-4\,dB & A1 & 5/20 & 20/20 & 20/20 & 15.0 [15.0--15.0] & 0.016 / 0.694 \\
-      & A2 & 20/20 & 1/20 & 20/20 & 125.0 [57.5--212.5] & 0.011 / 0.686 \\
-      & A3 & 20/20 & 20/20 & 20/20 & 20.0 [15.0--32.5] & 0.008 / 0.658 \\
-      & Clean & -- & -- & -- & -- & 0.024 / 0.688 \\
-8\,dB & A1 & 0/20 & 20/20 & 20/20 & 22.5 [20.0--40.0] & 0.000 / 0.622 \\
-      & A2 & 20/20 & 3/20 & 20/20 & 150.0 [101.2--215.0] & 0.036 / 0.514 \\
-      & A3 & 14/20 & 18/20 & 19/20 & 155.0 [70.0--212.5] & 0.026 / 0.491 \\
-      & Clean & -- & -- & -- & -- & 0.000 / 0.602 \\
-\bottomrule
-\end{tabular}
-\end{table}
+The campaign above uses a channel without shadowing, which favours RSSI
+ranging, so we repeated it under log-normal shadowing with $\sigma_{sh} = 4$
+and 8\,dB, 20 seeds per attack and channel, recalibrating on clean runs of
+each channel without changing any threshold.
 
-The campaign above uses a channel without shadowing, which flatters RSSI
-ranging. We repeated it under log-normal shadowing with $\sigma_{sh} = 4$ and
-8\,dB, 20 seeds per attack and channel. The pipeline was recalibrated on clean
-runs of each channel, as a deployment would be; no threshold was changed.
-Table~\ref{tab:shadow} gives the result (Online Resource~1, Fig.~S6, plots it).
+Detection remained high under the evaluated shadowing. The fused pipeline
+confirmed the attacker in every seed at 4\,dB and in 59 of 60 at 8\,dB, the
+miss being one A3 seed. In one 4\,dB seed the beacon that later attacks had
+been falsely confirmed 5\,s before onset and stayed confirmed in all three
+attack runs; these three are not post-onset detections and are excluded from
+the latencies. Localisation alone confirmed the A2 attacker in at most 3 of
+20 seeds and behaviour alone the A1 attacker in 5 of 20 at 4\,dB and none at
+8\,dB. Behavioural evidence degraded first (A3 confirmed in 14 of 20 seeds at
+8\,dB), because shadowing adds link loss that widens the peer distribution.
+The cost appeared as latency: the median for A2 rose from 27.5\,s to 125\,s at
+4\,dB and 150\,s at 8\,dB, and for A3 to 155\,s at 8\,dB, while A1 stayed at
+15--22.5\,s.
 
-Detection survived. The fused pipeline confirmed the attacker in every seed at
-4\,dB and in 59 of 60 at 8\,dB, the miss being one A3 seed. The coverage
-pattern held: localisation alone confirmed the A2 attacker in at most 3 of 20
-seeds, and behaviour alone confirmed the A1 attacker in 5 of 20 at 4\,dB and
-none at 8\,dB. Behavioural evidence degraded first: at 8\,dB it confirmed the
-A3 attacker in 14 of 20 seeds, against 20 of 20 at 4\,dB. Shadowing adds link
-loss that honest forwarders cannot control, which widens the peer distribution
-the behavioural score is measured against.
 
-The cost appeared as latency. Median time to confirmation for A2, the attack
-visible only through forwarding, rose from 27.5\,s without shadowing to
-125\,s at 4\,dB and 150\,s at 8\,dB; A3 rose to 155\,s at 8\,dB, once its
-behavioural branch had degraded. A1, with its strong localisation signature,
-was confirmed at a median of 15\,s at 4\,dB and 22.5\,s at 8\,dB.
 
-False isolation did not grow. Policy E isolated at most 5 of 40 honest
-node-seeds under attack and withdrew at most 3.6\% of honest-beacon service.
-Recalibration widened the clean-network null enough that E isolated no honest
-beacon in any clean 8\,dB seed. The immediate policies also isolated less as
-the channel worsened, because the same widening raised their effective
-threshold, but D$_1$ still withdrew 60--69\% of honest-beacon service on clean
-networks, and the bootstrap intervals of D$_1$ and E did not overlap in any
-condition.
+False isolation did not grow: E withdrew at most 3.6\% of honest-beacon
+service under attack and none on the clean 8\,dB network, where recalibration
+widened the null. D$_1$ still withdrew 60--69\% on clean networks, and the
+intervals of D$_1$ and E did not overlap in any condition.
 
 \subsection{Sparse topology}
 \label{sec:sparse}
@@ -1785,7 +1607,8 @@ Policy D & & & & 30/30 & 0.849 \\
 \end{table}
 
 The pipeline isolated no honest beacon in any sparse run, but it confirmed
-the forwarding-only attacker in only 4 of 10 seeds and took a median of
+the forwarding-only attacker in only 4 of 10 seeds (exact 95\% interval
+12--74\%), missing six of ten, and took a median of
 62.5\,s to confirm the attacks with a localisation signature, four times the
 dense figure. The cause is evidence scarcity: with few transit packets per
 window the behavioural branch rarely reaches its minimum sample and its
@@ -1795,23 +1618,21 @@ on the clean network it also isolated 16 of 30 honest node-seeds and withdrew
 23.9\% of honest-beacon service, because broken routes in a sparse network
 look like dropped packets. The disjunction inherited both properties.
 
-The single-branch rows locate the cause. The pipeline's own behavioural
-branch, used alone, also confirmed no honest beacon, so fusion played no part
-in the sparse result. What separates it from WD is how the behavioural
-evidence is scored: against the beacon's neighbours in the same window, and
-weighted by sample count. WD instead thresholds an absolute forwarding ratio.
-The pipeline's behavioural branch therefore works as a peer-relative
-behaviour-only detector, and in the sparse network it avoided the false isolation that the
-absolute-ratio detector incurred, at the price of confirming the forwarding
-attacker less often. The paired difference in clean-network $\Phi$ between the pipeline and LND+WD
-was $-287$ node-seconds (95\% CI $[-446, -149]$), and the pipeline's $\Phi$
-was lower under every attack as well (CIs excluding zero).
+The single-branch rows locate the cause. The pipeline's behavioural branch
+alone also confirmed no honest beacon, so fusion played no part: the
+difference from WD is that behaviour is scored against neighbours in the same
+window and weighted by sample count, rather than as an absolute forwarding
+ratio. It avoided WD's false isolation at the price of confirming the
+forwarding attacker less often. The paired difference in clean-network $\Phi$
+(pipeline minus LND+WD) was $-287$ node-seconds (95\% CI $[-446, -149]$), and
+negative with intervals excluding zero under every attack.
 
 The comparison of Section~\ref{sec:baselines} therefore depends on the
 topology. In the small dense network the disjunction matched the pipeline's
 false isolation and was faster; in the sparse one it detected the forwarding
-attacker more often but at roughly a quarter of honest-beacon service, which
-is the trade $\Phi$ was introduced to expose. Section~\ref{sec:threats}
+attacker more often but at roughly a quarter of honest-beacon service. Neither
+detector dominates there; a fair ranking would need the two at matched
+detection or exposure, which Section~\ref{sec:frontier} approximates. Section~\ref{sec:threats}
 records a caveat on the sparse behavioural calibration.
 
 \subsection{A larger network with two attackers}
@@ -1852,40 +1673,31 @@ Policy D & & & & & 60/60 & 0.901 \\
 \end{table}
 
 The pipeline confirmed both attackers in every attacked run, with medians of
-15--27.5\,s, and isolated 5 of 60 honest node-seeds on the clean network.
-Each single-evidence baseline was again blind outside its evidence class:
-the localisation-only detector isolated no A2 attacker pair and the
-behaviour-only detector no A1 pair. The coverage result therefore holds with
-two simultaneous attackers and at twice the scale.
+15--27.5\,s, and isolated 5 of 60 honest node-seeds on the clean network;
+each single-evidence baseline was again blind outside its evidence class.
 
 The disjunction of the baselines no longer matched the pipeline. It missed
 one attacker in one run of each attack scenario, and its behavioural half
 made it withdraw about four times as much honest-beacon service: 11.3\% on
-the clean network against the pipeline's 2.6\%. Paired across
-seeds, the pipeline's $\Phi$ was lower by 154 node-seconds under A2 (95\% CI
-$[30, 277]$) and by 155 under A3 ($[42, 276]$); under A1 ($-163$,
+the clean network against the pipeline's 2.6\%. Paired across seeds, the
+difference in $\Phi$ (pipeline minus LND+WD) was $-154$ node-seconds under A2
+(95\% CI $[-277, -30]$) and $-155$ under A3 ($[-276, -42]$); under A1 ($-163$,
 $[-342, 8]$) and on the clean network ($-209$, $[-458, 0]$) the intervals
-reached zero. Detection speed was indistinguishable: no paired latency
+reached zero. Detection speed was not statistically distinguishable: no paired latency
 difference excluded zero. Immediate isolation was as costly as in the small
 network, with D$_1$ withdrawing 72--74\% of honest-beacon service, and the
 gap to E$'$ exceeded 1100 node-seconds under every scenario.
 
-Here the cause is different from the sparse network. The pipeline's
-behavioural branch alone falsely confirmed 16 of 60 honest node-seeds, more
-than WD's 7, and the fused pipeline confirmed 5. The reduction from 16 to 5
-is the attenuation of Section~\ref{sec:sweep} acting on honest beacons: a
-benign behavioural deviation is scaled down by a localisation branch at its
-null. Both counts come from the same topology and the same six-observer
-median, so the observer count cannot explain the difference. At 50 nodes the
-pipeline's lower $\Phi$ is therefore a benefit of fusion, and the dense
-network shows the same effect on a smaller scale (15 of 90 honest node-seeds
-for the behavioural branch alone against 9 fused).
+Here the cause differs from the sparse network. The pipeline's behavioural
+branch alone falsely confirmed 16 of 60 honest node-seeds, more than WD's 7,
+and the fused pipeline 5: the attenuation of Section~\ref{sec:sweep} acting
+on honest beacons, with the same topology and observers. At 50 nodes the
+lower $\Phi$ is therefore a benefit of fusion, as on a smaller scale in the
+dense network (15 of 90 behavioural against 9 fused).
 
-Taken with Section~\ref{sec:sparse}, this bounds the baseline comparison of
-Section~\ref{sec:baselines}. Only in the small dense network did two
-classical detectors run side by side match the fused pipeline. In the sparse
-network the advantage came from peer-relative scoring of behaviour, and at 50
-nodes from fusion suppressing single-branch false alarms.
+Only in the small dense network, then, did two classical detectors run side
+by side match the fused pipeline; in the sparse network the difference came
+from peer-relative scoring, and at 50 nodes from fusion.
 
 \subsection{The trade-off between false isolation and attacker exposure}
 \label{sec:frontier}
@@ -1902,7 +1714,7 @@ assumption, with no new simulation. In the dense network the baselines are
 swept over their thresholds ($\tau'$ from 3 to 30 alerts, $\tau_W$ from the
 0.25th to the 10th percentile of clean reputations); in the sparse and
 50-node networks they appear at their calibrated points, with exposure
-estimated from detection counts and latencies (Fig.~\ref{fig:frontier},
+computed from each run's detection times (Fig.~\ref{fig:frontier},
 Table~\ref{tab:frontier}).
 
 \begin{figure}[!t]
@@ -1912,8 +1724,10 @@ Table~\ref{tab:frontier}).
 policy. Points towards the lower left are better on both axes. The green line
 is the pipeline with persistence $K$ from 1 to 10 and no release; the star is
 E$'$ and coincides with $K = 3$. Baselines are threshold sweeps in the dense
-network and calibrated operating points elsewhere. Policies D and D$_w$ lie
-above $K = 1$ and are omitted.}
+network and calibrated operating points elsewhere. Exposure is on a
+logarithmic axis; false isolation is on a symmetric-log axis, linear below 1\%
+and logarithmic above. Policies D and D$_w$ lie above $K = 1$ and are
+omitted.}
 \label{fig:frontier}
 \end{figure}
 
@@ -1938,30 +1752,26 @@ Dense & K$_1$ (= D$_1$) & 74.8 & 9.3 & 15.2 & \checkmark \\
       & E & 3.9 & 30.6 & 51.2 & \\
       & K$_4$ & 0.8 & 35.3 & 55.3 & \checkmark \\
       & K$_5$ & 0.0 & 52.9 & 95.2 & \checkmark \\
-      & LND, calibrated & 0.3 & 133.9 & 364.0 & \\
-      & WD, calibrated & 3.1 & 150.3 & 37.7 & \\
 Sparse & LND+WD & 23.9 & 56.2 & 100.0 & \checkmark \\
        & K$_1$ (= D$_1$) & 10.0 & 102.0 & 227.0 & \checkmark \\
        & E$'$ (= K$_3$) & 0.0 & 135.3 & 284.0 & \checkmark \\
        & E & 0.0 & 159.7 & 333.5 & \\
 50-node & K$_2$ & 22.2 & 15.0 & 23.5 & \checkmark \\
         & E$'$ (= K$_3$) & 2.6 & 25.9 & 42.0 & \checkmark \\
+        & LND+WD & 11.3 & 24.5 & 32.0 & \checkmark \\
         & E & 2.4 & 32.1 & 60.5 & \checkmark \\
-        & LND+WD & 11.3 & 32.0 & 36.8 & \\
         & K$_4$ & 0.8 & 33.8 & 54.5 & \checkmark \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Three results follow. First, persistence alone moves the pipeline along the
-whole frontier. In the dense network, raising $K$ from 1 to
-5 lowered clean-network false isolation from 74.8\% to zero while mean
-exposure rose from 9 to 53\,s, and the same shape appears in the 50-node
-network. The immediate and confirmation-gated policies of
-Section~\ref{sec:phi} are therefore not two designs but two settings of one
-parameter, and the steep part of the curve lies between $K = 1$ and $K = 3$:
-the second and third malicious windows remove most of the false isolation
-for about 18\,s of extra exposure.
+observed trade-off: in the dense network, raising $K$ from 1 to 5 lowered
+clean false isolation from 74.8\% to zero while mean exposure rose from 9 to
+53\,s, with the same shape at 50 nodes. The immediate and confirmation-gated
+policies are two settings of one parameter, and the second and third
+malicious windows remove most of the false isolation for about 18\,s of extra
+exposure.
 
 Second, which detector is on the frontier depends on the network, as
 Sections~\ref{sec:baselines}--\ref{sec:scale} found separately. In the dense
@@ -1970,216 +1780,170 @@ estimates (3.4\% against 5.0\% false isolation, 24.4 against 27.4\,s
 exposure; the paired false-isolation difference of Section~\ref{sec:baselines}
 includes zero), and the
 pipeline contributes the low-false-isolation end of the frontier ($K \ge 4$).
-At 50 nodes E$'$ dominates LND+WD on both axes. In the sparse network the two
+At 50 nodes LND+WD exposed attackers for slightly less time (24.5 against
+25.9\,s) but withdrew 11.3\% of honest-beacon service against 2.6\%, so both
+lie on the frontier. In the sparse network the two
 occupy opposite ends: LND+WD exposes attackers for less time but withdraws
 nearly a quarter of honest-beacon service, while E$'$ withdraws none. The
 single-evidence baselines are dominated everywhere, because the attack they
-cannot see leaves its attacker exposed for the whole run.
+cannot see leaves its attacker exposed for the whole run (133.9 and 150.3\,s
+on average in the dense network).
 
-Third, release adds exposure for little benefit. At the same isolation rule,
-E exposed the forwarding attacker A2 for longer than E$'$ in every network
-(51.2 against 41.7\,s dense, 333.5 against 284.0\,s sparse, 60.5 against
-42.0\,s at 50 nodes) and lowered clean false isolation by at most 1.1
-percentage points. These E figures come from the offline replay; in the closed
-loop of Section~\ref{sec:release} E re-admits the A2 attacker in every seed,
-so its true exposure is larger. A deployment should therefore choose the
-persistence $K$ to suit the prior probability of attack and the cost of a lost
-beacon, and should not rely on release to correct an aggressive setting.
+Third, release adds exposure for little benefit. E exposed the A2 attacker
+for longer than E$'$ in every network (51.2 against 41.7\,s dense, 333.5
+against 284.0\,s sparse, 60.5 against 42.0\,s at 50 nodes) and lowered clean
+false isolation by at most 1.1 percentage points; in the closed loop of
+Section~\ref{sec:release} its true exposure is larger. A deployment should
+choose $K$ for the prior probability of attack and the cost of a lost beacon,
+not rely on release to correct an aggressive setting.
 
 \section{Discussion}
 \label{sec:discussion}
 
 \subsection{Interpretation}
 
-The coverage result is structural, following from what each evidence class can
-physically observe, and it was obtained
-with calibration held fixed across all scenarios. The implication for the
-literature is narrow but practical. An accuracy reported against
+The coverage result follows from what each evidence class can observe and
+was obtained with calibration held fixed. An accuracy reported against
 localisation-visible attacks is an accuracy over that subset of the attack
-space. EMBN-MANET's threat model is confined to false-location behaviour by
-design, so its figure is correct within its scope and we do not dispute it.
-What we would ask of any such report is one additional line: which attack
-classes the evidence can observe at all.
+space; EMBN-MANET's threat model is confined to false-location behaviour by
+design, so its figure is correct within its scope. We would ask of any such
+report one additional line: which attack classes the evidence can observe.
 
-The isolation result is the paper's strongest: confirmation-gated isolation
-withdrew 3.9--5.0\% of honest-beacon service against 74.8\% for the strongest
-immediate policy, and the ordering held under attack, under shadowing and when
-enforced. Its cost is the time an attacker remains active before
-confirmation, a median of 15--27.5\,s, or 125--150\,s for selective forwarding
-under shadowing. Whether that trade is favourable depends on the prior
-probability of attack and the cost of a lost beacon: gating suits rare attacks
-and sparse beacon coverage, because $\Phi$ accumulates continuously while
-exposure is bounded by the confirmation delay, and immediate isolation suits
-frequent attacks and high redundancy (Table~\ref{tab:guide}). The bound on
-exposure holds only if release cannot be triggered by missing evidence, and in
-our data the safe release rule made isolation on confirmation close to
-permanent. We suggest that $\Phi$ or a comparable measure be reported
-routinely, since a false-positive rate says nothing about how long errors
-persist.
+The isolation result is the largest experimental difference in the paper:
+confirmation-gated isolation withdrew 3.9--5.0\% of honest-beacon service
+against 74.8\% for the strongest immediate policy, under attack, under
+shadowing and when enforced, at the price of 15--27.5\,s median confirmation
+latency, or 125--150\,s for selective forwarding under shadowing. Gating
+suits rare attacks and sparse beacon coverage, because $\Phi$ accumulates
+continuously while exposure is bounded by the confirmation delay; immediate
+isolation suits frequent attacks and high redundancy. As provisional
+guidance for the evaluated conditions, K$_1$--K$_2$ suit frequent attacks
+with redundant beacons, K$_3$ (E$'$) rare attacks, and K$_4$--K$_5$
+deployments in which false isolation must be near zero; E should be avoided
+where forwarding-only attackers are expected. We suggest that $\Phi$ or a
+comparable measure be reported routinely, since a false-positive rate says
+nothing about how long errors persist.
 
-\begin{table}[!t]
-\caption{Isolation policy by operating condition, as suggested by the results.}
-\label{tab:guide}
-\centering
-\footnotesize
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
-\toprule
-Condition & Policy & Basis in the results \\
-\midrule
-Attacks rare, few redundant beacons & E$'$ & About 4--5\% of honest-beacon service withdrawn; attacker active for the confirmation delay \\
-Attacks frequent, many redundant beacons & K$_1$ (D$_1$) or K$_2$ & Removes attackers soonest; K$_2$ withdraws 22--24\% of honest-beacon service against 60--75\% for D$_1$ \\
-False isolation must be near zero & K$_4$ or K$_5$ & 0--0.8\% of honest-beacon service withdrawn, for 34--53\,s of attacker exposure \\
-Forwarding-only attackers expected & E$'$, not E & E re-admits forwarding attackers once isolation silences their evidence \\
-Sparse network & E$'$ with peer-relative behavioural scoring & No false isolation observed, but forwarding attackers confirmed in 4 of 10 seeds \\
-Heavy shadowing & E$'$ & False isolation stays low; expect 2--3\,min to confirm forwarding attacks \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Two practical limits apply to this guidance. First, $\Phi$ counts lost
-beacon service time, not metres of localisation error. Our runs did not
-recompute the position estimates of nodes near a wrongly isolated beacon, so
-the paper cannot convert one into the other; doing so needs the node density
-around each beacon and the localisation algorithm in use. Second, the
-pipeline falsely confirmed about one honest beacon in ten in the dense
-network, and under E$'$ such isolations were almost never reversed. A
-long-running deployment would lose beacons slowly, so it needs a planned
+Two limits apply. $\Phi$ counts lost beacon service time, weighting every
+honest beacon equally whatever the number of nodes depending on it, and is
+not a measure of localisation error; our runs did not recompute the position
+estimates of nodes near a wrongly isolated beacon. And the pipeline falsely
+confirmed about one honest beacon in ten in the dense network, isolations
+that E$'$ almost never reversed, so a long-running deployment needs a planned
 path back, such as the probationary release of Section~\ref{sec:future}.
 
-The release finding is not specific to our pipeline. Any scheme that
-restores trust as bad evidence fades has the same exposure, because an
-isolated node produces no evidence at all. CONFIDANT's re-integration of
-nodes whose reputation recovers over time~\cite{buchegger2002confidant} and
-OCEAN's faulty-list timeout~\cite{bansal2003ocean} are examples: a forwarding
-attacker excluded from routes stops generating the observations that would
-keep its reputation low. Earlier critiques of redemption assumed that the
-attacker waits out a timer or behaves well to rebuild its
-score~\cite{sen2010survey,sun2006attacks}; here re-admission needs no action
-by the attacker at all, which is why a defence against on--off behaviour
-does not by itself prevent it.
+The release finding is not specific to our pipeline. Any scheme that restores
+trust as bad evidence fades, such as CONFIDANT's re-integration of recovering
+nodes~\cite{buchegger2002confidant} or OCEAN's faulty-list
+timeout~\cite{bansal2003ocean}, is exposed in the same way, because an
+isolated forwarder generates no observations. Unlike the redemption attacks
+of earlier critiques~\cite{sen2010survey,sun2006attacks}, this re-admission
+needs no action by the attacker, so a defence against on--off behaviour does
+not by itself prevent it.
 
 \subsection{Limits of the evidence}
 
-Whether fusion helped was decided by the attack family, not by the
-combination rule. The same detector diluted a disjunctive rule when the
-branches' sensitivity ratio was 3.63 and matched or slightly exceeded it at
-1.87, as the $1+\sqrt2$ bound predicts. The baseline comparison is the same
-result at the level of whole detectors: in the small dense network two
-calibrated single-evidence detectors run in parallel matched the pipeline,
-while in the sparse and 50-node networks they withdrew 11--24\% of
-honest-beacon service against 0--3\%, through peer-relative scoring in the
-first case and fusion in the second. When fusion helps, it does so by
+Whether fusion helped depended on the attack family, not on the combination
+rule: the same detector fell below a disjunctive rule when the branches'
+sensitivity ratio was 3.63 and matched or slightly exceeded it at 1.87,
+consistent with the equal-weight bound. When fusion helps, it does so by
 suppressing single-branch false alarms, at the price of sensitivity near the
 threshold. Branch sensitivity to an attack family can be measured before
 fusion is applied, and no system we surveyed reports checking it; because an
 adaptive adversary could concentrate its misbehaviour on one axis, a
-single-branch path to confirmation should stay alongside the fused statistic.
+single-branch path to confirmation should remain alongside the fused
+statistic.
 
 The aggregation stage changed no verdict in the ablation (Online Resource~1,
-Sect.~S6), so a system using only direct per-observer trust would reproduce
-every reported finding. It remains as an unevaluated extension for conditions
-our campaign barely samples: observers who disagree, noisy direct trust and
-recommenders who lie. Neither isolation policy produced a defensible
-throughput benefit, possibly because AODV finds alternative routes readily in
-a dense 25-node topology~\cite{sirajuddin2021tbsmr,kavitha2019india,buksh2024trust};
-on our evidence the claim that isolation restores network performance is
-unsupported. Throughput says nothing about A1, which has no packet-level
-footprint; localisation error is the appropriate metric for that attack.
+Sect.~S6), so direct per-observer trust alone would reproduce every reported
+finding; aggregation remains an unevaluated extension for disagreeing
+observers and lying recommenders. Neither isolation policy produced a
+defensible throughput benefit, possibly because AODV finds alternative routes
+readily in a dense 25-node topology, and throughput says nothing about A1,
+for which localisation error is the appropriate metric.
 
 \section{Threats to Validity}
 \label{sec:threats}
 
-\textbf{Construct validity.} The pipeline runs over logged simulator traces:
-recommendation messages were not simulated (Section~\ref{sec:cost}), only the
-resulting isolation schedules were enforced, and behavioural monitoring is
-node-global rather than per-observer, which may explain the null aggregation
+\textbf{Construct validity.} The pipeline is an offline, centrally evaluated
+prototype running over logged traces: recommendation messages were not
+simulated (Section~\ref{sec:cost}), only the resulting schedules were
+enforced, observers take their own positions from the mobility model, and
+behavioural counters are node-global, which may explain the null aggregation
 ablation. $\Phi$ for the 30-seed campaign assumes that an isolation does not
-change later verdicts. This is exact for the first isolation of a
-never-releasing policy but not for E's release times
-(Section~\ref{sec:release}). Enforced replay on ten clean seeds moved neither
-policy's $\Phi$ distinguishably from zero, and three closed-loop rounds left
-E$'$ at a fixed point; iteration approximates an online detector but is not
-one. E$'$ was designed after the enforced runs were examined, so only its
-sparse and 50-node results (no attacker released, clean false isolation of 0
-and 2.6\%) are out-of-sample. In the sparse calibration runs every usable
-honest behavioural window forwarded all its transit packets, so the
-behavioural scale collapsed to its floor; this makes the branch maximally
-sensitive and cannot explain the low sparse detection rate, but the sparse
-behavioural figures should be read with it in mind.
+change later verdicts; enforced replay moved neither policy's $\Phi$
+distinguishably, and three reconstruction rounds left E$'$ at a fixed point,
+but iteration is not an online detector. E$'$ was designed after the
+enforced runs were examined, so only its sparse and 50-node results are
+out-of-sample. In the sparse calibration runs the behavioural scale collapsed
+to its floor (half the calibrated scale), which makes that branch maximally
+sensitive and cannot explain its low sparse detection rate.
 
 \textbf{Internal validity.} Thresholds were calibrated on held-out clean runs
 and fixed, which avoids tuning to the test scenarios but gives no scenario its
-optimal operating point. The recovery baseline window is short relative to
-throughput variance, which is why throughput debt is excluded.
+optimal operating point. Detector constants ($n_{1/2}$, trust weights, $K$,
+$K_c$, the recommender cap and the peer-scale floor) were set before the
+campaign and not varied, so their sensitivity is untested.
 
-\textbf{External validity.} Detection and the false-isolation result survive
-4--8\,dB shadowing, at a cost in latency for forwarding attacks, but the
-channel has no multipath or obstruction model. Attackers do not collude or
-adapt, mobility is synthetic, and only the hybrid attack's intensity is swept.
-The throughput nulls rest on the small dense field alone. Memory limited the
-network size: a 50-node run needs about 3\,GB, and a 100-node configuration
-did not fit. Three monitored beacons per run, six at 50 nodes, make
-rate-based metrics coarse. We do not claim generality beyond this
-configuration.
+\textbf{External validity.} The results survive 4--8\,dB shadowing, but the
+channel has no multipath or obstruction model and observers know the
+path-loss parameters exactly. Attackers do not collude or adapt, so the
+two-attacker results apply to non-colluding attackers; mobility is synthetic,
+only the hybrid attack is swept, and the throughput nulls rest on the small
+dense field. Memory limited the size: a 50-node run needs about 3\,GB, and
+100 nodes did not fit. Three monitored beacons per run, six at 50 nodes, make
+rate metrics coarse; we claim no generality beyond this configuration.
 
 \textbf{Comparative validity.} The baselines re-implement the evidence class
 and decision rule of Liu--Ning--Du alert counting and watchdog/CONFIDANT
-reputation on our counters and residual, with thresholds set by rules we
-chose; a different defensible rule would move their operating points. Policies
-D, D$_w$ and D$_1$ are our own constructions. In Section~\ref{sec:frontier}
-the persistence settings share D$_1$'s replay assumption, and baseline
-exposure in the sparse and 50-node networks is estimated from detection counts
-and latencies. The comparison with EMBN-MANET is analytical.
+reputation, not the complete systems, with thresholds set by rules we chose.
+Policies D, D$_w$ and D$_1$ are our own constructions, the persistence
+settings of Section~\ref{sec:frontier} share D$_1$'s replay assumption,
+baseline exposure in the sparse and 50-node networks comes from per-run
+detection times, and the comparison with EMBN-MANET is analytical.
 
 \textbf{Statistical conclusion validity.} Coverage, latency, false positives
 and $\Phi$ rest on 30 seeds with paired bootstrap intervals; throughput,
-recovery, localisation error and the ablation on five; the sparse and 50-node
-campaigns and the sweeps on ten, so the one-seed fusion gain is reported as
-consistent with the condition, not as a benefit. About forty paired intervals
-are reported without multiplicity correction. The central comparisons
-(immediate policies against E or E$'$) lie hundreds of node-seconds from zero;
-intervals that only just exclude or touch zero, such as several 50-node
-baseline comparisons, are indicative.
+recovery, localisation error and the ablation on five; the sparse, 50-node and
+sweep campaigns on ten. Perfect counts carry wide uncertainty (10 of 10 has an
+exact 95\% lower bound of 69\%). The primary comparisons are coverage and the
+$\Phi$ differences between the immediate policies and E or E$'$, which lie
+hundreds of node-seconds from zero; the other forty or so paired intervals
+carry no multiplicity correction and are exploratory.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Across 780 ns-3 runs, single-evidence detection of malicious beacons was blind
-to attacks outside its evidence class, and collecting both behavioural and
-localisation evidence removed the observed blind spots. Confirmation-gated
-isolation withdrew 3.9\% of honest-beacon service on a clean network against
-74.8\% for the strongest immediate policy, at a median cost of 15--27.5\,s of
-attacker activity, and the confirmation persistence alone traced the
-trade-off between the two. Releasing a beacon when its verdict clears
-re-admitted forwarding attackers, whose behavioural evidence disappears while
-they are isolated; requiring that evidence to return prevented every
-re-admission and raised false isolation only to 5.0\%. These results held
-under 4 and 8\,dB shadowing, with the price moving to latency. A condition on
-the branches' relative sensitivity predicted when Stouffer fusion diluted or
-matched a disjunctive rule, and explains why two calibrated literature
-baselines run side by side matched the pipeline in a small dense network but
-withdrew 11--24\% of honest-beacon service, against 0--3\%, in sparse and
-larger ones. The aggregation stage changed no verdict, and no isolation policy
-produced a measurable throughput gain. In a literature where reported
-accuracies cluster between 90 and 99\%, the more informative questions are
-which attacks a detector can see and how long its mistakes last.
+Across 780 ns-3 simulation executions, single-evidence detection of
+malicious beacons was blind to attacks outside its evidence class, and
+collecting both behavioural and localisation evidence removed the observed
+blind spots. Confirmation-gated isolation withdrew 3.9\% of honest-beacon
+service on a clean network against 74.8\% for the strongest immediate policy,
+with median confirmation latencies of 15--27.5\,s, and the confirmation
+persistence alone traced the trade-off between false isolation and attacker
+exposure. Releasing a beacon when its verdict clears re-admitted forwarding
+attackers, whose behavioural evidence disappears while they are isolated;
+requiring that evidence to return prevented every observed re-admission at
+5.0\% false isolation but released almost no wrongly isolated honest beacon.
+Two calibrated literature baselines run side by side matched the pipeline in
+a small dense network but withdrew 11--24\% of honest-beacon service, against
+0--3\%, in sparse and larger ones, where the pipeline in turn missed six of
+ten sparse forwarding attackers. Where reported accuracies are often close to
+the ceiling, the more informative questions are which attack classes a
+detector can identify and how long its mistakes last.
 
 \subsection{Future work}
 \label{sec:future}
 
-Three directions follow from these results. The first is to run the detector
-inside the simulator, so that every isolation and release feeds back into
-later verdicts. That would test the evidence-aware release rule without the
-replay assumption, and it would allow a probationary release in which a
-released beacon is isolated again on its first malicious window. The second
-is to test the findings in harder settings: networks of 100 nodes or more,
-trace-based mobility, colluding or adaptive attackers, and enforced
-isolation in sparse topologies, where isolation is most likely to affect
-delivery. Full implementations of EMBN-MANET and of a behavioural
-trust-routing scheme belong in the same study. The third is to speed up
-behavioural confirmation, which dominated latency under shadowing. A second
-behavioural observable, or a confidence weight that adapts to the channel,
-could shorten the time to confirm forwarding attacks.
+Three directions follow. The first is an online detector inside the
+simulator, with real recommendation traffic, so that isolation and release
+feed back into later verdicts and a probationary release, in which a
+released beacon is isolated again on its first malicious window, can be
+tested. The second is more challenging conditions: 100 or more nodes,
+trace-based mobility, colluding or adaptive attackers, enforced isolation in
+sparse topologies, and full implementations of EMBN-MANET and a behavioural
+trust-routing scheme. The third is faster behavioural confirmation, through
+a second observable or a channel-adaptive confidence weight.
 
 \section*{Acknowledgements}
 
@@ -2212,8 +1976,8 @@ simulator traces are available from the corresponding author
 on reasonable request. No third-party dataset was used: every data point in
 this paper was generated by the authors' simulations.
 
-\textbf{Use of AI tools.} An AI assistant (Claude, Anthropic) was used for
-code analysis.
+\textbf{Use of AI tools.} An AI assistant (Claude, Anthropic) was used to
+help write and analyse parts of the analysis code.
 
 \textbf{Ethics approval.} Not applicable. This study involves neither human
 participants nor animals.
