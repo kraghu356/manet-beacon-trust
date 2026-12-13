@@ -119,8 +119,9 @@ confirmed the attack outside their evidence class, mostly while also
 isolating honest beacons, whereas collecting both classes confirmed the attacker after onset in 206 of 210 attacked
 dense-network runs. Second, we introduce cumulative false isolation~$\Phi$, the
 honest-beacon service time withdrawn: confirmation-gated isolation withdrew
-3.9--5.0\% against 74.8\% for single-window isolation, and confirmation
-persistence alone determined the observed trade-off with attacker exposure. Third,
+3.9--5.0\% on the clean, unshadowed dense network against 74.8\% for
+single-window isolation, and confirmation persistence alone set the trade-off
+with attacker exposure. Third,
 releasing a beacon when its verdict clears re-admitted forwarding attackers,
 because isolation silences their behavioural evidence; releasing only when
 that evidence returns prevented every observed re-admission but left most
@@ -272,8 +273,8 @@ such observations into a Bayesian reputation and isolates nodes below a
 threshold. Later schemes differ in what the score is computed from
 (forwarding~\cite{xia2013trust,sanchez2015model}, energy, mobility and link
 stability~\cite{veeraiah2021trust,thirunavukkarasu2022cluster}, or learned
-features~\cite{ryu2023reputation,dhand2025secure,mahamune2024trust}), what it
-is used for (route penalties~\cite{pathan2018efficient,pari2023enhanced},
+features~\cite{ryu2023reputation,dhand2025secure}), what it
+is used for (route penalties~\cite{pathan2018efficient,pari2023enhanced,mahamune2024trust},
 trust-weighted multipath
 routing~\cite{sirajuddin2021tbsmr,srilakshmi2021improved,srilakshmi2022secure}
 or admission control~\cite{tu2021active,lwin2020blockchain}), and how
@@ -448,7 +449,11 @@ $Z_{ij}(w)$ & fused evidence statistic \\
 $T^D, T^I, T^H$ & direct, indirect, historical trust \\
 $\hat C_i(t)$ & collapsed confidence \\
 $\tau_N, \tau_M$ & normal and malicious thresholds \\
-$W, K$ & persistence window and confirmation count \\
+$M_i(t)$ & consecutive malicious-window count \\
+$G_i(t)$ & informative clean-window count \\
+$K$, $K_c$ & confirmation and clearing persistence thresholds \\
+$O_i(t)$ & observers with defined combined trust \\
+$\tau_X$ & single-branch evidence-adequacy threshold \\
 $\mathcal{B}_{iso}(t)$ & isolation set \\
 $\theta_B, \theta_L$ & branch detection thresholds in attack intensity \\
 $R_{TH}$ & throughput recovery ratio \\
@@ -510,8 +515,8 @@ in Table~\ref{tab:notation}.
 standardised, oriented and fused in Stage~1 to give a per-observer direct
 trust value; Stage~2 aggregates that value across observers and over time.
 The three-state verdict separates suspicion from confirmation; a malicious
-window needs at least three observer opinions, majority agreement and
-adequate evidence, and windows with fewer opinions cannot confirm a beacon.
+window needs at least three observer opinions, agreement from at least half
+of the observers with current direct evidence, and adequate evidence, and windows with fewer opinions cannot confirm a beacon.
 The isolation policies differ only in which evidence authorises removal and
 whether removal can be reversed.}
 \label{fig:pipeline}
@@ -549,8 +554,11 @@ z_B(w) = \frac{FR_i(w) - \mu(\mathcal{P}_i, w)}{\sigma(\mathcal{P}_i, w)},
 \end{equation}
 with $\mu$ the peer median and $\sigma$ the peer median absolute deviation
 (scaled by 1.4826), floored at half
-the calibrated scale, so that a quiet window in which every node forwards
-everything cannot make a one-packet deviation look extreme. Where the peer set
+the calibrated scale. Where the calibrated scale is reasonably large, this
+floor stops a quiet window, in which every node forwards everything, from
+making a one-packet deviation look extreme. In the sparse configuration the
+numerical fallback below prevents division by zero but can produce extreme
+anomaly scores for small forwarding deviations. Where the peer set
 is too small the static calibrated null is used. The calibrated scale is
 1.4826 times the clean-run MAD, or half the 16th--84th percentile spread if
 that is zero, with a strictly positive numerical fallback of $10^{-9}$; its
@@ -646,9 +654,10 @@ Z_{ij}(w) = \frac{\tilde\omega_B A_B(w) + \tilde\omega_L A_L(w)}
                  {\sqrt{\tilde\omega_B^2 + \tilde\omega_L^2}}.
 \end{equation}
 A branch with no observations in a window has $c = 0$ and drops out, leaving
-the remaining branch unchanged. If neither branch has observations the
-statistic is undefined, and the observer holds no opinion on the target in
-that window.
+the remaining branch unchanged. If neither branch has usable observations, the
+fused statistic and direct trust are undefined. Combined trust may still be
+defined through indirect or previously initialised historical trust
+(Section~\ref{sec:stage2}).
 
 Direct trust is the fused statistic mapped through the Gaussian kernel
 \begin{equation}
@@ -704,6 +713,7 @@ covariance correction would need the variances of the clipped inputs as well
 as their correlation.
 
 \subsection{Stage two: trust aggregation}
+\label{sec:stage2}
 
 Direct trust is the Stage~1 output $T^D_{ij}(w)$ of~\eqref{eq:phi}, per
 observer and window, with no separate smoothing. It is combined with indirect
